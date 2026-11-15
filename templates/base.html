@@ -45,9 +45,12 @@
     {% block desktop_header %}
     <header class="hidden md:block sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200/70">
         <div class="max-w-5xl mx-auto px-4 py-3 flex items-center gap-6">
-            <a href="{% url 'home' %}" class="text-xl font-extrabold text-brand-600 tracking-tight flex items-center gap-2 shrink-0">
-                <i data-lucide="store" class="w-6 h-6"></i>
-                GGM Store
+            <a href="{% url 'home' %}" class="flex shrink-0 items-center gap-2.5" aria-label="Gina General Merchandise, home">
+                <span class="grid h-10 w-10 place-items-center rounded-xl bg-brand-600 text-xl font-extrabold text-white" aria-hidden="true">G</span>
+                <span class="leading-none">
+                    <span class="block text-xl font-extrabold tracking-tight text-slate-900">Gina</span>
+                    <span class="mt-1 block text-[9.5px] font-bold uppercase tracking-[0.2em] text-brand-600">General Merchandise</span>
+                </span>
             </a>
 
             <form method="get" action="{% url 'home' %}" role="search" class="relative flex-1 max-w-md">
@@ -86,7 +89,17 @@
     {% if not in_staff_area %}
     <header class="md:hidden relative bg-brand-600 text-white pt-safe rounded-b-[1.75rem] shadow-header">
         <div class="px-4 pt-3 pb-5">
+            {% with on_home=request.resolver_match.url_name %}
             <div class="flex items-center justify-between gap-3">
+                {% if on_home == 'home' %}
+                <div class="flex min-w-0 items-center gap-2.5">
+                    <span class="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-white text-[22px] font-extrabold text-brand-600 shadow-sm" aria-hidden="true">G</span>
+                    <div class="min-w-0">
+                        <p class="text-[19px] font-extrabold leading-none tracking-tight">Gina</p>
+                        <p class="mt-1 text-[9.5px] font-bold uppercase leading-none tracking-[0.2em] text-orange-100">General Merchandise</p>
+                    </div>
+                </div>
+                {% else %}
                 <div class="min-w-0">
                     <p class="text-[11px] font-medium text-orange-100 leading-none">Deliver to</p>
                     <p class="mt-1.5 flex items-center gap-1.5 min-w-0 text-base font-bold leading-tight">
@@ -94,6 +107,7 @@
                         <span class="truncate">{% if current_apartment %}{{ current_apartment.name }}{% else %}Nearby apartments{% endif %}</span>
                     </p>
                 </div>
+                {% endif %}
                 {% if config.is_open %}
                 <span class="shrink-0 inline-flex items-center gap-1.5 text-xs font-bold bg-white/20 rounded-full px-3 py-1.5">
                     <span class="w-2 h-2 rounded-full bg-green-400"></span> Open
@@ -104,6 +118,14 @@
                 </span>
                 {% endif %}
             </div>
+            {% if on_home == 'home' %}
+            <p class="mt-3 flex min-w-0 items-center gap-1.5 text-xs">
+                <i data-lucide="map-pin" class="h-3.5 w-3.5 shrink-0 text-orange-100"></i>
+                <span class="shrink-0 font-medium text-orange-100">Deliver to</span>
+                <span class="truncate font-bold">{% if current_apartment %}{{ current_apartment.name }}{% else %}Nearby apartments{% endif %}</span>
+            </p>
+            {% endif %}
+            {% endwith %}
 
             <form method="get" action="{% url 'home' %}" role="search" class="relative mt-3.5">
                 <i data-lucide="search" class="w-5 h-5 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none"></i>
