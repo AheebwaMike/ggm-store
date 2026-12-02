@@ -460,6 +460,7 @@ class StaffDashboardNavigationTests(TestCase):
         self.assertContains(response, 'Operations')
         self.assertContains(response, 'Catalog')
         self.assertContains(response, 'Store')
+        self.assertContains(response, 'lg:max-w-none')
         self.assertNotContains(response, 'href="/owner/"')
 
     def test_staff_sidebar_is_shared_with_settings_page(self):
@@ -471,6 +472,8 @@ class StaffDashboardNavigationTests(TestCase):
         self.assertContains(response, 'id="staff-sidebar"')
         self.assertContains(response, 'settings-navigation-staff')
         self.assertContains(response, 'href="/staff/qr/"')
+        self.assertContains(response, 'xl:grid-cols-[minmax(0,1.6fr)_minmax(18rem,1fr)]')
+        self.assertContains(response, 'lg:grid-cols-2')
 
     def test_owner_dashboard_gets_admin_navigation(self):
         admin = get_user_model().objects.create_superuser('workspace-admin', 'admin@example.com', 'p')
@@ -480,6 +483,7 @@ class StaffDashboardNavigationTests(TestCase):
 
         self.assertContains(response, 'Administration')
         self.assertContains(response, 'href="/owner/"')
+        self.assertContains(response, 'lg:max-w-none')
 
 
 @PLAIN_STATIC
