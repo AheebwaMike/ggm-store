@@ -255,6 +255,8 @@ class DiscoverTests(TestCase):
             fourth_page.context['discover_search_prompt'],
         )
         self.assertContains(second_page, 'Looking for something specific? Search it here...')
+        self.assertContains(second_page, 'Search the catalog')
+        self.assertContains(second_page, 'col-span-full my-6')
         self.assertContains(second_page, 'name="q"')
         self.assertContains(second_page, 'aria-label="Search products"')
 
@@ -279,6 +281,10 @@ class HomePageTests(TestCase):
         self.assertContains(response, 'max-w-[1800px]')
         self.assertContains(response, 'home-category-row')
         self.assertContains(response, 'snap-row no-scrollbar home-product-row')
+        self.assertContains(response, 'id="cart-count-desktop"')
+        self.assertContains(response, 'id="cart-count-mobile"')
+        self.assertContains(response, 'hidden inline-flex h-5 min-w-[20px] items-center justify-center')
+        self.assertContains(response, 'aria-live="polite"')
 
     def test_empty_shop_shows_a_friendly_message(self):
         response = self.client.get('/')
@@ -304,6 +310,19 @@ class HomePageTests(TestCase):
         for product in products[:MIN_SHELF_ITEMS]:
             sell(product, 1)
         self.assertContains(self.client.get('/'), 'Popular right now')
+
+    def test_home_category_photo_gets_a_desktop_image_panel(self):
+        group = ProductGroup.objects.create(
+            name='Soft drinks',
+            home_order=1,
+            image='product_groups/soft-drinks.jpg',
+        )
+        make_product(group=group)
+
+        response = self.client.get('/')
+
+        self.assertContains(response, 'home-category-has-image')
+        self.assertContains(response, '/media/product_groups/soft-drinks.jpg')
 
     def test_closed_shop_shows_locks_not_add_buttons(self):
         make_many(6)

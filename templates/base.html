@@ -11,7 +11,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <!-- Tailwind: compiled during deployment (scripts/build_css.sh); design tokens live in tailwind.config.js -->
-    <link rel="stylesheet" href="{% static 'css/tailwind.css' %}?v=6">
+    <link rel="stylesheet" href="{% static 'css/tailwind.css' %}?v=8">
 
     <!-- HTMX -->
     <script src="{% static 'vendor/htmx-1.9.12.min.js' %}"></script>
@@ -33,7 +33,7 @@
     <link rel="apple-touch-icon" href="/static/icons/apple-touch-icon.png">
     <link rel="icon" href="/static/icons/favicon.ico" type="image/x-icon">
 
-    <link rel="stylesheet" href="{% static 'css/styles.css' %}?v=12">
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}?v=13">
 
     <!-- Lucide icons, pinned and served from our own static files -->
     <script src="{% static 'vendor/lucide-1.67.0.min.js' %}"></script>
@@ -70,14 +70,17 @@
                     <span class="w-1.5 h-1.5 rounded-full bg-red-500"></span> Closed
                 </span>
                 {% endif %}
-                <a href="{% url 'cart_view' %}" class="flex items-center gap-2 text-slate-700 hover:text-brand-600 font-semibold text-sm transition">
-                    <i data-lucide="shopping-bag" class="w-5 h-5"></i>
-                    Cart
-                    <span id="cart-count-desktop"
-                          class="hidden items-center justify-center text-[11px] bg-brand-600 text-white rounded-full px-1.5 min-w-[20px] h-5 font-bold"
-                          hx-get="{% url 'cart_count' %}"
-                          hx-trigger="load, cartUpdated from:body"
-                          hx-swap="innerHTML">0</span>
+                <a href="{% url 'cart_view' %}" class="group inline-flex h-12 items-center gap-3 rounded-2xl border border-slate-200 bg-white px-3 text-sm font-bold text-slate-700 shadow-sm transition hover:border-brand-200 hover:bg-brand-50/50 hover:text-brand-700">
+                    <span class="relative grid h-9 w-9 place-items-center rounded-xl bg-brand-50 text-brand-600 transition-colors group-hover:bg-brand-100">
+                        <i data-lucide="shopping-bag" class="h-5 w-5" aria-hidden="true"></i>
+                        <span id="cart-count-desktop"
+                              class="absolute -right-2 -top-2 hidden inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-brand-600 px-1.5 text-[11px] font-bold leading-none text-white ring-2 ring-white"
+                              aria-live="polite"
+                              hx-get="{% url 'cart_count' %}"
+                              hx-trigger="load, cartUpdated from:body"
+                              hx-swap="innerHTML">0</span>
+                    </span>
+                    <span class="pr-1">Cart</span>
                 </a>
             </div>
         </div>
@@ -240,10 +243,10 @@
             <a href="{% url 'cart_view' %}"
                {% if u == 'cart_view' or u == 'checkout' %}aria-current="page"{% endif %}
                class="flex flex-col items-center justify-center gap-1 text-[11px] font-semibold transition-colors {% if u == 'cart_view' or u == 'checkout' %}nav-active text-brand-600{% else %}text-slate-400{% endif %}">
-                <span class="relative">
-                    <i data-lucide="shopping-bag" class="w-6 h-6"></i>
+                <span class="relative grid h-6 w-6 place-items-center">
+                    <i data-lucide="shopping-bag" class="h-6 w-6" aria-hidden="true"></i>
                     <span id="cart-count-mobile"
-                          class="hidden absolute -top-1.5 -right-2.5 items-center justify-center text-[10px] bg-brand-600 text-white rounded-full px-1 min-w-[18px] h-[18px] font-bold ring-2 ring-white"
+                          class="absolute -right-2 -top-2 hidden inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-brand-600 px-1 text-center text-[10px] font-bold leading-none text-white ring-2 ring-white"
                           hx-get="{% url 'cart_count' %}"
                           hx-trigger="load, cartUpdated from:body"
                           hx-swap="innerHTML">0</span>
