@@ -842,6 +842,7 @@ def staff_settings(request):
                 config.closed_message,
             )[:255]
             config.ghost_stock_enabled = request.POST.get('ghost_stock_enabled') == 'on'
+            config.shelves_require_photo = request.POST.get('shelves_require_photo') == 'on'
             config.whatsapp_number = re.sub(
                 r'\D',
                 '',

@@ -8,14 +8,38 @@ from django.views.decorators.csrf import ensure_csrf_cookie
 
 from .models import Customer, FeaturedCampaign, Product, ProductGroup, Shelf
 from .shelves import (
-    OVERFETCH, _units_sold, build_items, categories_with_counts, discover_page, family_kind, get_config,
-    home_categories, home_shelves, kind_word, loose_products, sellable_products, seed_default_shelves, shelf_queryset,
+    DISCOVER_PAGE_SIZE, OVERFETCH, _units_sold, build_items, categories_with_counts, discover_page, family_kind,
+    get_config, home_categories, home_shelves, kind_word, loose_products, sellable_products, seed_default_shelves,
+    shelf_queryset,
 )
 
 SEARCH_LIMIT = 50
 SHELF_PAGE_LIMIT = 120
 MAX_DISCOVER_PAGE = 20
 POPULAR_SEARCHES = ['milk', 'sugar', 'rice', 'eggs', 'bread', 'soap', 'cooking oil']
+DISCOVER_SEARCH_INTERVAL = 24
+DISCOVER_SEARCH_PROMPTS = (
+    'Looking for something specific? Search it here...',
+    'Need a household essential? Find it here...',
+    'Hunting for a favourite? Search our products...',
+    'Know what you need? Type it in...',
+    'Your next shopping find is just a search away...',
+    'Searching for a particular brand or item?',
+    "Can't spot what you need? Try searching...",
+    'Find your everyday essentials right here...',
+    'Looking for a specific product? Start typing...',
+    'Got something in mind? Search the store...',
+    'Find the perfect item for your home...',
+    'Search for your favourite pantry staples...',
+    'Need it today? Look it up here...',
+    'Discover more of what you love - search here...',
+    'Type a product name to find it faster...',
+    'Shopping for something special? Search here...',
+    "Let's find exactly what you're looking for...",
+    'Your shopping list starts with a quick search...',
+    'Find more essentials for your home...',
+    'Searching for an item? We can help...',
+)
 
 
 @ensure_csrf_cookie
@@ -86,10 +110,15 @@ def discover(request):
         page = 1
     page = max(1, min(page, MAX_DISCOVER_PAGE))
     items, has_more = discover_page(get_config(), page)
+    search_prompt = None
+    if page * DISCOVER_PAGE_SIZE % DISCOVER_SEARCH_INTERVAL == 0:
+        prompt_index = (page * DISCOVER_PAGE_SIZE // DISCOVER_SEARCH_INTERVAL - 1) % len(DISCOVER_SEARCH_PROMPTS)
+        search_prompt = DISCOVER_SEARCH_PROMPTS[prompt_index]
     return render(request, 'marketplace/_discover_page.html', {
         'discover_items': items,
         'discover_has_more': has_more,
         'discover_next_page': page + 1,
+        'discover_search_prompt': search_prompt,
     })
 
 
