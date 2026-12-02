@@ -265,6 +265,20 @@ class HomePageTests(TestCase):
         response = self.client.get('/')
 
         self.assertRegex(response.content.decode(), r'href="/static/css/tailwind\.css\?v=\d+"')
+        self.assertRegex(response.content.decode(), r'href="/static/css/styles\.css\?v=\d+"')
+
+    def test_home_has_a_desktop_storefront_and_keeps_mobile_product_carousels(self):
+        group = ProductGroup.objects.create(name='Dairy and milk', home_order=1)
+        make_many(8, group=group)
+
+        response = self.client.get('/')
+
+        self.assertContains(response, 'aria-label="Shop navigation"')
+        self.assertContains(response, 'Everyday essentials,')
+        self.assertContains(response, 'hidden overflow-hidden rounded-[2rem]')
+        self.assertContains(response, 'max-w-[1800px]')
+        self.assertContains(response, 'home-category-row')
+        self.assertContains(response, 'snap-row no-scrollbar home-product-row')
 
     def test_empty_shop_shows_a_friendly_message(self):
         response = self.client.get('/')

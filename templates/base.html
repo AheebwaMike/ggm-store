@@ -11,7 +11,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <!-- Tailwind: compiled during deployment (scripts/build_css.sh); design tokens live in tailwind.config.js -->
-    <link rel="stylesheet" href="{% static 'css/tailwind.css' %}?v=1">
+    <link rel="stylesheet" href="{% static 'css/tailwind.css' %}?v=4">
 
     <!-- HTMX -->
     <script src="{% static 'vendor/htmx-1.9.12.min.js' %}"></script>
@@ -33,7 +33,7 @@
     <link rel="apple-touch-icon" href="/static/icons/apple-touch-icon.png">
     <link rel="icon" href="/static/icons/favicon.ico" type="image/x-icon">
 
-    <link rel="stylesheet" href="{% static 'css/styles.css' %}?v=9">
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}?v=12">
 
     <!-- Lucide icons, pinned and served from our own static files -->
     <script src="{% static 'vendor/lucide-1.67.0.min.js' %}"></script>
@@ -45,22 +45,22 @@
     {% block desktop_header %}
     {% if not in_staff_area %}
     <header class="hidden md:block sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200/70">
-        <div class="max-w-5xl mx-auto px-4 py-3 flex items-center gap-6">
-            <a href="{% url 'home' %}" class="flex shrink-0 items-center gap-2.5" aria-label="Gina General Merchandise, home">
-                <span class="grid h-10 w-10 place-items-center rounded-xl bg-brand-600 text-xl font-extrabold text-white" aria-hidden="true">G</span>
+        <div class="mx-auto flex max-w-[1800px] items-center gap-8 px-6 py-4">
+            <a href="{% url 'home' %}" class="flex shrink-0 items-center gap-3" aria-label="Gina General Merchandise, home">
+                <span class="grid h-12 w-12 place-items-center rounded-2xl bg-brand-600 text-2xl font-extrabold text-white shadow-sm" aria-hidden="true">G</span>
                 <span class="leading-none">
-                    <span class="block text-xl font-extrabold tracking-tight text-slate-900">Gina</span>
+                    <span class="block text-2xl font-extrabold tracking-tight text-slate-900">Gina</span>
                     <span class="mt-1 block text-[9.5px] font-bold uppercase tracking-[0.2em] text-brand-600">General Merchandise</span>
                 </span>
             </a>
 
-            <form method="get" action="{% url 'home' %}" role="search" class="relative flex-1 max-w-md">
-                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+            <form method="get" action="{% url 'home' %}" role="search" class="relative mx-auto w-full max-w-2xl">
+                <i data-lucide="search" class="pointer-events-none absolute left-5 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400"></i>
                 <input type="search" name="q" value="{{ query|default:'' }}" placeholder="Search milk, sugar, soap…"
-                       class="w-full h-10 rounded-full bg-slate-100 pl-10 pr-4 text-sm font-medium text-slate-800 placeholder:text-slate-400 focus:outline-none focus:bg-white focus:ring-2 focus:ring-brand-500/40">
+                       class="h-12 w-full rounded-full bg-slate-100 pl-14 pr-5 text-sm font-medium text-slate-800 placeholder:text-slate-400 transition focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/40">
             </form>
 
-            <div class="flex items-center gap-5 ml-auto">
+            <div class="ml-auto flex shrink-0 items-center gap-6">
                 {% if config.is_open %}
                 <span class="inline-flex items-center gap-1.5 text-xs font-bold text-green-700 bg-green-50 rounded-full px-2.5 py-1">
                     <span class="w-1.5 h-1.5 rounded-full bg-green-500"></span> Open
@@ -70,7 +70,6 @@
                     <span class="w-1.5 h-1.5 rounded-full bg-red-500"></span> Closed
                 </span>
                 {% endif %}
-                <a href="{% url 'customer_orders' %}" class="text-slate-600 hover:text-brand-600 font-semibold text-sm transition">My orders</a>
                 <a href="{% url 'cart_view' %}" class="flex items-center gap-2 text-slate-700 hover:text-brand-600 font-semibold text-sm transition">
                     <i data-lucide="shopping-bag" class="w-5 h-5"></i>
                     Cart
@@ -81,6 +80,20 @@
                           hx-swap="innerHTML">0</span>
                 </a>
             </div>
+        </div>
+        <div class="border-t border-slate-100 bg-white">
+            <nav class="no-scrollbar mx-auto flex h-12 max-w-[1800px] items-center gap-7 overflow-x-auto px-6 text-sm font-semibold text-slate-600"
+                 aria-label="Shop navigation">
+                <a href="{% url 'home' %}" class="shrink-0 transition hover:text-brand-600">Home</a>
+                <a href="{% url 'all_categories' %}" class="shrink-0 transition hover:text-brand-600">All categories</a>
+                {% if pinned_groups %}
+                    <span class="h-5 w-px shrink-0 bg-slate-200" aria-hidden="true"></span>
+                    {% for group in pinned_groups|slice:":3" %}
+                    <a href="{% url 'product_list' group.id %}" class="shrink-0 transition hover:text-brand-600">{{ group.name }}</a>
+                    {% endfor %}
+                {% endif %}
+                <a href="{% url 'customer_orders' %}" class="ml-auto shrink-0 transition hover:text-brand-600">My orders</a>
+            </nav>
         </div>
     </header>
     {% endif %}
@@ -168,7 +181,7 @@
         </header>
         <main class="w-full px-4 py-5 sm:px-6 lg:px-8">
     {% else %}
-    <main class="flex-1 w-full max-w-5xl mx-auto px-4 pt-5 pb-40 md:pb-10">
+    <main class="flex-1 w-full max-w-[1800px] mx-auto px-4 pt-5 pb-40 md:px-6 md:pb-10 xl:px-8">
     {% endif %}
         {% block content %}{% endblock %}
     {% if in_staff_area %}
