@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}Store Settings - Staff{% endblock %}
 {% block content %}
-<div class="max-w-xl mx-auto">
+<div class="w-full">
     <div class="flex items-center justify-between mb-6">
         <a href="{% url 'staff_orders' %}" class="text-sm text-slate-500 hover:text-orange-600 font-medium inline-flex items-center gap-1">
             <i data-lucide="arrow-left" class="w-4 h-4"></i> Back to Orders
@@ -21,76 +21,81 @@
         {% endfor %}
     {% endif %}
 
-    <form method="post" class="bg-white rounded-2xl shadow-sm border border-slate-100 p-5 space-y-4">
-        {% csrf_token %}
-        <div>
-            <label for="delivery-fee" class="block text-sm font-medium text-slate-700 mb-1">Standard Delivery Fee (UGX)</label>
-            <input id="delivery-fee" type="number" name="delivery_fee" min="0" step="0.01" value="{{ config.delivery_fee|floatformat:2 }}" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 focus:ring-2 focus:ring-orange-500 focus:outline-none">
-        </div>
-        <div>
-            <label for="free-delivery-threshold" class="block text-sm font-medium text-slate-700 mb-1">Free Delivery Threshold (UGX)</label>
-            <input id="free-delivery-threshold" type="number" name="free_delivery_threshold" min="0" step="0.01" value="{{ config.free_delivery_threshold|floatformat:2 }}" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 focus:ring-2 focus:ring-orange-500 focus:outline-none">
-            <p class="text-xs text-slate-400 mt-1">Orders at or above this amount get free delivery.</p>
-        </div>
-        <div>
-            <label for="minimum-order-value" class="block text-sm font-medium text-slate-700 mb-1">Minimum Order Value (UGX)</label>
-            <input id="minimum-order-value" type="number" name="minimum_order_value" min="0" step="0.01" value="{{ config.minimum_order_value|floatformat:2 }}" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 focus:ring-2 focus:ring-orange-500 focus:outline-none">
-            <p class="text-xs text-slate-400 mt-1">Set to 0 to allow any order size.</p>
-        </div>
-        <div>
-            <label for="whatsapp-number" class="block text-sm font-medium text-slate-700 mb-1">Store WhatsApp Number</label>
-            <input id="whatsapp-number" type="text" name="whatsapp_number" value="{{ config.whatsapp_number }}" maxlength="20" inputmode="tel" placeholder="e.g., 256770000000" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 focus:ring-2 focus:ring-orange-500 focus:outline-none">
-            <p class="text-xs text-slate-400 mt-1">Include country code, no '+' or spaces (e.g., 256...). Customers will message this number.</p>
-        </div>
-        <div>
-            <label for="ghost-stock" class="flex items-start gap-3 cursor-pointer">
-                <input id="ghost-stock" type="checkbox" name="ghost_stock_enabled"
-                       {% if config.ghost_stock_enabled %}checked{% endif %}
-                       class="mt-1 h-5 w-5 rounded border-slate-300 text-orange-600 focus:ring-orange-500">
-                <span>
-                    <span class="block text-sm font-medium text-slate-700">Allow selling beyond stock (Ghost Stock)</span>
-                    <span class="block text-xs text-slate-500 mt-0.5">
-                        When ON, customers can order any quantity regardless of stock.
-                        When OFF, the cart and checkout respect each product's stock level.
-                    </span>
-                </span>
-            </label>
-        </div>
-        <div>
-            <label for="shelves-require-photo" class="flex items-start gap-3 cursor-pointer">
-                <input id="shelves-require-photo" type="checkbox" name="shelves_require_photo"
-                       {% if config.shelves_require_photo %}checked{% endif %}
-                       class="mt-1 h-5 w-5 rounded border-slate-300 text-orange-600 focus:ring-orange-500">
-                <span>
-                    <span class="block text-sm font-medium text-slate-700">Only show products with photos</span>
-                    <span class="block text-xs text-slate-500 mt-0.5">
-                        When ON, Discover More and home-page shelves only show products with pictures.
-                        When OFF, products without pictures are included too.
-                    </span>
-                </span>
-            </label>
-        </div>
-        <button type="submit" class="w-full bg-orange-600 hover:bg-orange-700 text-white font-bold py-3.5 rounded-xl shadow-sm transition-all active:scale-[0.98]">
-            Save Settings
-        </button>
-    </form>
-
-    <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-5 mt-6">
-        <h2 class="font-bold text-slate-800 mb-2 flex items-center gap-2">
-            <i data-lucide="file-spreadsheet" class="w-5 h-5 text-green-600"></i> Update Stock from POS
-        </h2>
-        <p class="text-sm text-slate-500 mb-4">Upload the <strong>StockSummary.xlsx</strong> file exported from the POS system to sync your inventory.</p>
-
-        <form method="post" action="{% url 'staff_upload_stock' %}" enctype="multipart/form-data" class="space-y-4">
+    <div class="mt-6 grid items-start gap-6 xl:grid-cols-[minmax(0,1.6fr)_minmax(18rem,1fr)]">
+        <form method="post" class="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm space-y-4">
             {% csrf_token %}
-            <div>
-                <input type="file" name="stock_file" accept=".xlsx" required
-                       class="block w-full text-sm text-slate-500 file:mr-4 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-sm file:font-bold file:bg-orange-50 file:text-orange-700 hover:file:bg-orange-100 transition-all cursor-pointer border border-slate-200 rounded-xl p-1">
+            <div class="grid gap-4 lg:grid-cols-2">
+                <div>
+                    <label for="delivery-fee" class="mb-1 block text-sm font-medium text-slate-700">Standard Delivery Fee (UGX)</label>
+                    <input id="delivery-fee" type="number" name="delivery_fee" min="0" step="0.01" value="{{ config.delivery_fee|floatformat:2 }}" required class="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 focus:outline-none focus:ring-2 focus:ring-orange-500">
+                </div>
+                <div>
+                    <label for="free-delivery-threshold" class="mb-1 block text-sm font-medium text-slate-700">Free Delivery Threshold (UGX)</label>
+                    <input id="free-delivery-threshold" type="number" name="free_delivery_threshold" min="0" step="0.01" value="{{ config.free_delivery_threshold|floatformat:2 }}" required class="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 focus:outline-none focus:ring-2 focus:ring-orange-500">
+                    <p class="mt-1 text-xs text-slate-400">Orders at or above this amount get free delivery.</p>
+                </div>
+                <div>
+                    <label for="minimum-order-value" class="mb-1 block text-sm font-medium text-slate-700">Minimum Order Value (UGX)</label>
+                    <input id="minimum-order-value" type="number" name="minimum_order_value" min="0" step="0.01" value="{{ config.minimum_order_value|floatformat:2 }}" required class="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 focus:outline-none focus:ring-2 focus:ring-orange-500">
+                    <p class="mt-1 text-xs text-slate-400">Set to 0 to allow any order size.</p>
+                </div>
+                <div>
+                    <label for="whatsapp-number" class="mb-1 block text-sm font-medium text-slate-700">Store WhatsApp Number</label>
+                    <input id="whatsapp-number" type="text" name="whatsapp_number" value="{{ config.whatsapp_number }}" maxlength="20" inputmode="tel" placeholder="e.g., 256770000000" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 focus:outline-none focus:ring-2 focus:ring-orange-500">
+                    <p class="mt-1 text-xs text-slate-400">Include country code, no '+' or spaces (e.g., 256...). Customers will message this number.</p>
+                </div>
             </div>
-            <button type="submit" class="w-full bg-slate-800 hover:bg-slate-900 text-white font-bold py-3 rounded-xl shadow-sm transition-all active:scale-[0.98] flex justify-center items-center gap-2">
-                <i data-lucide="upload-cloud" class="w-4 h-4"></i> Upload &amp; Sync Stock
+            <div class="space-y-4">
+                <div>
+                    <label for="ghost-stock" class="flex cursor-pointer items-start gap-3">
+                        <input id="ghost-stock" type="checkbox" name="ghost_stock_enabled"
+                               {% if config.ghost_stock_enabled %}checked{% endif %}
+                               class="mt-1 h-5 w-5 rounded border-slate-300 text-orange-600 focus:ring-orange-500">
+                        <span>
+                            <span class="block text-sm font-medium text-slate-700">Allow selling beyond stock (Ghost Stock)</span>
+                            <span class="mt-0.5 block text-xs text-slate-500">
+                                When ON, customers can order any quantity regardless of stock.
+                                When OFF, the cart and checkout respect each product's stock level.
+                            </span>
+                        </span>
+                    </label>
+                </div>
+                <div>
+                    <label for="shelves-require-photo" class="flex cursor-pointer items-start gap-3">
+                        <input id="shelves-require-photo" type="checkbox" name="shelves_require_photo"
+                               {% if config.shelves_require_photo %}checked{% endif %}
+                               class="mt-1 h-5 w-5 rounded border-slate-300 text-orange-600 focus:ring-orange-500">
+                        <span>
+                            <span class="block text-sm font-medium text-slate-700">Only show products with photos</span>
+                            <span class="mt-0.5 block text-xs text-slate-500">
+                                When ON, Discover More and home-page shelves only show products with pictures.
+                                When OFF, products without pictures are included too.
+                            </span>
+                        </span>
+                    </label>
+                </div>
+            </div>
+            <button type="submit" class="w-full rounded-xl bg-orange-600 py-3.5 font-bold text-white shadow-sm transition-all hover:bg-orange-700 active:scale-[0.98]">
+                Save Settings
             </button>
         </form>
+
+        <section class="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm">
+            <h2 class="mb-2 flex items-center gap-2 font-bold text-slate-800">
+                <i data-lucide="file-spreadsheet" class="h-5 w-5 text-green-600"></i> Update Stock from POS
+            </h2>
+            <p class="mb-4 text-sm text-slate-500">Upload the <strong>StockSummary.xlsx</strong> file exported from the POS system to sync your inventory.</p>
+            <form method="post" action="{% url 'staff_upload_stock' %}" enctype="multipart/form-data" class="space-y-4">
+                {% csrf_token %}
+                <div>
+                    <input type="file" name="stock_file" accept=".xlsx" required
+                           class="block w-full cursor-pointer rounded-xl border border-slate-200 p-1 text-sm text-slate-500 transition-all file:mr-4 file:rounded-xl file:border-0 file:bg-orange-50 file:px-4 file:py-2.5 file:text-sm file:font-bold file:text-orange-700 hover:file:bg-orange-100">
+                </div>
+                <button type="submit" class="flex w-full items-center justify-center gap-2 rounded-xl bg-slate-800 py-3 font-bold text-white shadow-sm transition-all hover:bg-slate-900 active:scale-[0.98]">
+                    <i data-lucide="upload-cloud" class="h-4 w-4"></i> Upload &amp; Sync Stock
+                </button>
+            </form>
+        </section>
     </div>
 </div>
 {% endblock %}
