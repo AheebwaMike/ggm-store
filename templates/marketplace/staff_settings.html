@@ -56,6 +56,20 @@
                 </span>
             </label>
         </div>
+        <div>
+            <label for="shelves-require-photo" class="flex items-start gap-3 cursor-pointer">
+                <input id="shelves-require-photo" type="checkbox" name="shelves_require_photo"
+                       {% if config.shelves_require_photo %}checked{% endif %}
+                       class="mt-1 h-5 w-5 rounded border-slate-300 text-orange-600 focus:ring-orange-500">
+                <span>
+                    <span class="block text-sm font-medium text-slate-700">Only show products with photos</span>
+                    <span class="block text-xs text-slate-500 mt-0.5">
+                        When ON, Discover More and home-page shelves only show products with pictures.
+                        When OFF, products without pictures are included too.
+                    </span>
+                </span>
+            </label>
+        </div>
         <button type="submit" class="w-full bg-orange-600 hover:bg-orange-700 text-white font-bold py-3.5 rounded-xl shadow-sm transition-all active:scale-[0.98]">
             Save Settings
         </button>

@@ -224,6 +224,40 @@ class DiscoverTests(TestCase):
         page, _ = discover_page(get_config(), 1)
         self.assertEqual(page[0]['product'], star)
 
+    def test_photo_requirement_controls_discover_products(self):
+        with_photo = make_product(name='With photo')
+        without_photo = make_product(name='Without photo', photo=False)
+        config = get_config()
+
+        page, _ = discover_page(config, 1)
+        self.assertEqual([item['product'] for item in page], [with_photo])
+
+        config.shelves_require_photo = False
+        page, _ = discover_page(config, 1)
+        self.assertCountEqual([item['product'] for item in page], [with_photo, without_photo])
+
+    def test_search_bar_appears_every_24_cards_with_rotating_prompts(self):
+        make_many(60)
+
+        first_page = self.client.get('/discover/?page=1')
+        second_page = self.client.get('/discover/?page=2')
+        third_page = self.client.get('/discover/?page=3')
+        fourth_page = self.client.get('/discover/?page=4')
+
+        self.assertIsNone(first_page.context['discover_search_prompt'])
+        self.assertIsNone(third_page.context['discover_search_prompt'])
+        self.assertEqual(
+            second_page.context['discover_search_prompt'],
+            'Looking for something specific? Search it here...',
+        )
+        self.assertNotEqual(
+            second_page.context['discover_search_prompt'],
+            fourth_page.context['discover_search_prompt'],
+        )
+        self.assertContains(second_page, 'Looking for something specific? Search it here...')
+        self.assertContains(second_page, 'name="q"')
+        self.assertContains(second_page, 'aria-label="Search products"')
+
 
 @PLAIN_STATIC
 class HomePageTests(TestCase):

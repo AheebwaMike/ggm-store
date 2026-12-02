@@ -461,12 +461,15 @@ class DeliveryPricingTests(TestCase):
         self.assertContains(response, 'value="2000.00"')
         self.assertContains(response, 'value="35000.00"')
         self.assertContains(response, 'value="0.00"')
+        self.assertContains(response, 'name="shelves_require_photo"')
+        self.assertContains(response, 'checked', count=2)
 
         response = self.client.post('/staff/settings/', {
             'delivery_fee': '3000',
             'free_delivery_threshold': '20000',
             'minimum_order_value': '1000',
             'whatsapp_number': ' +256 770-000-000 ',
+            'shelves_require_photo': 'on',
         })
         self.assertRedirects(response, '/staff/settings/')
         self.config.refresh_from_db()
@@ -474,6 +477,7 @@ class DeliveryPricingTests(TestCase):
         self.assertEqual(self.config.free_delivery_threshold, Decimal('20000'))
         self.assertEqual(self.config.minimum_order_value, Decimal('1000'))
         self.assertEqual(self.config.whatsapp_number, '256770000000')
+        self.assertTrue(self.config.shelves_require_photo)
 
         response = self.client.post('/staff/settings/', {
             'delivery_fee': '-1',
@@ -483,6 +487,14 @@ class DeliveryPricingTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.config.refresh_from_db()
         self.assertEqual(self.config.delivery_fee, Decimal('3000'))
+
+        self.client.post('/staff/settings/', {
+            'delivery_fee': '3000',
+            'free_delivery_threshold': '20000',
+            'minimum_order_value': '1000',
+        })
+        self.config.refresh_from_db()
+        self.assertFalse(self.config.shelves_require_photo)
 
 
 class StaffStockUploadTests(TestCase):
