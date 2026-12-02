@@ -44,6 +44,28 @@
         </div>
     </div>
 
+    <section class="mb-6" aria-labelledby="staff-tools-title">
+        <h2 id="staff-tools-title" class="mb-3 text-sm font-bold uppercase tracking-wide text-slate-500">Staff tools</h2>
+        <div class="grid grid-cols-2 gap-3 md:grid-cols-4">
+            <a href="{% url 'staff_qr_list' %}" class="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-3 text-sm font-semibold text-slate-700 shadow-sm transition-colors hover:border-orange-200 hover:text-orange-700">
+                <i data-lucide="qr-code" class="h-5 w-5 shrink-0 text-orange-600"></i>
+                <span>Apartment QR codes</span>
+            </a>
+            <a href="{% url 'staff_photo_todo' %}" class="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-3 text-sm font-semibold text-slate-700 shadow-sm transition-colors hover:border-orange-200 hover:text-orange-700">
+                <i data-lucide="camera" class="h-5 w-5 shrink-0 text-orange-600"></i>
+                <span>Product photo to-do</span>
+            </a>
+            <a href="{% url 'staff_families' %}" class="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-3 text-sm font-semibold text-slate-700 shadow-sm transition-colors hover:border-orange-200 hover:text-orange-700">
+                <i data-lucide="layers" class="h-5 w-5 shrink-0 text-orange-600"></i>
+                <span>Group product families</span>
+            </a>
+            <a href="{% url 'staff_category_merge' %}" class="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-3 text-sm font-semibold text-slate-700 shadow-sm transition-colors hover:border-orange-200 hover:text-orange-700">
+                <i data-lucide="git-merge" class="h-5 w-5 shrink-0 text-orange-600"></i>
+                <span>Merge categories</span>
+            </a>
+        </div>
+    </section>
+
     <nav class="flex overflow-x-auto gap-2 mb-6 pb-2 snap-x hide-scrollbar" aria-label="Filter orders">
         <a href="?status=new" class="snap-start shrink-0 flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold transition-all {% if status == 'new' %}bg-orange-600 text-white shadow-sm{% else %}bg-white text-slate-600 border border-slate-200 hover:bg-slate-50{% endif %}">
             New {% if new_count %}<span class="bg-red-500 text-white px-1.5 py-0.5 rounded-md text-[10px]">{{ new_count }}</span>{% endif %}

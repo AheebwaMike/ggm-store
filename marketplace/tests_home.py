@@ -424,6 +424,20 @@ class StaffPhotoListTests(TestCase):
 
 
 @PLAIN_STATIC
+class StaffDashboardNavigationTests(TestCase):
+    def test_staff_dashboard_links_to_all_standalone_staff_tools(self):
+        staff = get_user_model().objects.create_user('dashboard-staff', password='p')
+        self.client.force_login(staff)
+
+        response = self.client.get('/staff/')
+
+        self.assertContains(response, 'href="/staff/qr/"')
+        self.assertContains(response, 'href="/staff/photos/"')
+        self.assertContains(response, 'href="/staff/families/"')
+        self.assertContains(response, 'href="/staff/categories/merge/"')
+
+
+@PLAIN_STATIC
 class AdminSmokeTests(TestCase):
     def setUp(self):
         self.admin = get_user_model().objects.create_superuser('boss', 'b@example.com', 'pw')
