@@ -261,10 +261,30 @@ class DiscoverTests(TestCase):
 
 @PLAIN_STATIC
 class HomePageTests(TestCase):
+    def test_tailwind_stylesheet_url_is_versioned_for_service_worker_cache(self):
+        response = self.client.get('/')
+
+        self.assertRegex(response.content.decode(), r'href="/static/css/tailwind\.css\?v=\d+"')
+        self.assertRegex(response.content.decode(), r'href="/static/css/styles\.css\?v=\d+"')
+
+    def test_home_has_a_desktop_storefront_and_keeps_mobile_product_carousels(self):
+        group = ProductGroup.objects.create(name='Dairy and milk', home_order=1)
+        make_many(8, group=group)
+
+        response = self.client.get('/')
+
+        self.assertContains(response, 'aria-label="Shop navigation"')
+        self.assertContains(response, 'Everyday essentials,')
+        self.assertContains(response, 'hidden overflow-hidden rounded-[2rem]')
+        self.assertContains(response, 'max-w-[1800px]')
+        self.assertContains(response, 'home-category-row')
+        self.assertContains(response, 'snap-row no-scrollbar home-product-row')
+
     def test_empty_shop_shows_a_friendly_message(self):
         response = self.client.get('/')
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'Our shelves are being stocked')
+        self.assertNotContains(response, 'id="staff-sidebar"')
 
     def test_shop_with_products_shows_sections(self):
         group = ProductGroup.objects.create(name='Dairy and milk', home_order=1)
@@ -421,6 +441,45 @@ class StaffPhotoListTests(TestCase):
         names = [p.name for p in response.context['products']]
         self.assertEqual(names, ['Popular', 'Quiet'])
         self.assertEqual((response.context['total'], response.context['missing'], response.context['with_photo']), (3, 2, 1))
+
+
+@PLAIN_STATIC
+class StaffDashboardNavigationTests(TestCase):
+    def test_staff_dashboard_links_to_all_standalone_staff_tools(self):
+        staff = get_user_model().objects.create_user('dashboard-staff', password='p')
+        self.client.force_login(staff)
+
+        response = self.client.get('/staff/')
+
+        self.assertContains(response, 'href="/staff/qr/"')
+        self.assertContains(response, 'href="/staff/photos/"')
+        self.assertContains(response, 'href="/staff/families/"')
+        self.assertContains(response, 'href="/staff/categories/merge/"')
+        self.assertContains(response, 'aria-label="Toggle staff navigation"')
+        self.assertContains(response, 'aria-label="Staff navigation"')
+        self.assertContains(response, 'Operations')
+        self.assertContains(response, 'Catalog')
+        self.assertContains(response, 'Store')
+        self.assertNotContains(response, 'href="/owner/"')
+
+    def test_staff_sidebar_is_shared_with_settings_page(self):
+        staff = get_user_model().objects.create_user('settings-navigation-staff', password='p')
+        self.client.force_login(staff)
+
+        response = self.client.get('/staff/settings/')
+
+        self.assertContains(response, 'id="staff-sidebar"')
+        self.assertContains(response, 'settings-navigation-staff')
+        self.assertContains(response, 'href="/staff/qr/"')
+
+    def test_owner_dashboard_gets_admin_navigation(self):
+        admin = get_user_model().objects.create_superuser('workspace-admin', 'admin@example.com', 'p')
+        self.client.force_login(admin)
+
+        response = self.client.get('/owner/')
+
+        self.assertContains(response, 'Administration')
+        self.assertContains(response, 'href="/owner/"')
 
 
 @PLAIN_STATIC

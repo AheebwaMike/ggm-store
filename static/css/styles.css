@@ -11,6 +11,112 @@ html {
     -webkit-tap-highlight-color: transparent;
 }
 
+/* ---- Staff workspace sidebar ---- */
+.staff-main {
+    width: 100%;
+    margin-left: 0;
+    transition: margin-left 0.2s ease;
+}
+.staff-sidebar {
+    width: 18rem;
+    transition: width 0.2s ease, transform 0.2s ease;
+}
+@media (min-width: 768px) {
+    .staff-main {
+        width: calc(100% - 18rem);
+        margin-left: 18rem;
+    }
+    .staff-sidebar {
+        width: 18rem;
+    }
+    body.staff-sidebar-collapsed .staff-main {
+        width: calc(100% - 5rem);
+        margin-left: 5rem;
+    }
+    body.staff-sidebar-collapsed .staff-sidebar {
+        width: 5rem;
+    }
+    body.staff-sidebar-collapsed .staff-sidebar .staff-brand-copy,
+    body.staff-sidebar-collapsed .staff-sidebar .staff-profile-copy,
+    body.staff-sidebar-collapsed .staff-sidebar .staff-nav-label,
+    body.staff-sidebar-collapsed .staff-sidebar .staff-section-label {
+        display: none;
+    }
+    body.staff-sidebar-collapsed .staff-sidebar .staff-brand,
+    body.staff-sidebar-collapsed .staff-sidebar .staff-profile,
+    body.staff-sidebar-collapsed .staff-sidebar .staff-nav-link {
+        justify-content: center;
+    }
+    body.staff-sidebar-collapsed .staff-sidebar .staff-nav-link {
+        padding-left: 0.75rem;
+        padding-right: 0.75rem;
+    }
+}
+
+/* ---- Desktop storefront grids; keep the mobile snap-row carousels ---- */
+@media (min-width: 768px) {
+    .snap-row.home-category-row,
+    .snap-row.home-product-row {
+        display: grid;
+        overflow: visible;
+        margin: 0;
+        padding: 0;
+        scroll-snap-type: none;
+    }
+    .snap-row.home-category-row {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        gap: 0.75rem;
+    }
+    .snap-row.home-product-row {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 1rem;
+    }
+    .snap-row.home-category-row > *,
+    .snap-row.home-product-row > * {
+        width: auto;
+        min-width: 0;
+        flex: initial;
+        scroll-snap-align: unset;
+    }
+    .snap-row.home-category-row > a {
+        min-height: 9rem;
+        justify-content: center;
+        padding: 1rem 0.75rem;
+        border: 1px solid rgb(226 232 240 / 0.9);
+        border-radius: 1rem;
+        background: #fff;
+        box-shadow: 0 1px 2px rgb(15 23 42 / 0.04);
+        transition: border-color 0.16s ease, box-shadow 0.16s ease, transform 0.16s ease;
+    }
+    .snap-row.home-category-row > a:hover {
+        transform: translateY(-2px);
+        border-color: rgb(251 146 60 / 0.6);
+        box-shadow: 0 8px 20px rgb(15 23 42 / 0.08);
+    }
+    .snap-row.home-category-row > a > span:last-child {
+        font-size: 0.75rem;
+        line-height: 1.1rem;
+    }
+}
+@media (min-width: 1024px) {
+    .snap-row.home-product-row {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+}
+@media (min-width: 1280px) {
+    .snap-row.home-category-row {
+        grid-template-columns: repeat(8, minmax(0, 1fr));
+    }
+    .snap-row.home-product-row {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+}
+@media (min-width: 1536px) {
+    .snap-row.home-product-row {
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+    }
+}
+
 /* ---- Safe areas (notches and home indicators) ---- */
 .pt-safe { padding-top: var(--safe-top); }
 .pb-safe { padding-bottom: var(--safe-bottom); }

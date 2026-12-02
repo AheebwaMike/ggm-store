@@ -72,7 +72,7 @@
         <a href="{% url 'home' %}" class="shrink-0 text-sm font-semibold text-brand-600">Clear</a>
     </div>
 
-    <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
+    <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-7">
         {% for item in search_results %}
             {% include "marketplace/_product_card.html" with product=item.product is_group=item.is_group parent_name=item.parent_name variant_count=item.variant_count kind_label=item.kind_label min_price=item.min_price image_product=item.image_product cover_override=item.cover_override %}
         {% empty %}
@@ -87,6 +87,59 @@
     </div>
 
 {% else %}
+    {# ---------------- Desktop storefront hero ---------------- #}
+    <section class="mb-8 hidden overflow-hidden rounded-[2rem] bg-gradient-to-br from-slate-950 via-slate-900 to-brand-800 text-white shadow-xl md:grid md:grid-cols-[1.25fr_0.75fr]">
+        <div class="flex flex-col items-start justify-center p-8 lg:p-12">
+            <p class="mb-4 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-bold uppercase tracking-[0.14em] text-orange-100">
+                Gina General Merchandise
+            </p>
+            <h1 class="max-w-2xl text-4xl font-extrabold leading-tight tracking-tight lg:text-5xl">
+                Everyday essentials,<br>
+                <span class="text-orange-300">delivered nearby.</span>
+            </h1>
+            <p class="mt-4 max-w-xl text-base leading-relaxed text-slate-300">
+                Shop groceries and household favourites from your neighbourhood store.
+            </p>
+            <div class="mt-7 flex flex-wrap items-center gap-3">
+                <a href="{% url 'all_categories' %}" class="inline-flex h-12 items-center gap-2 rounded-xl bg-brand-600 px-5 text-sm font-bold text-white shadow-lg shadow-black/20 transition hover:bg-brand-500">
+                    <i data-lucide="layout-grid" class="h-4 w-4"></i> Browse categories
+                </a>
+                {% if discover_items %}
+                <a href="#discover-title" class="inline-flex h-12 items-center rounded-xl border border-white/20 px-5 text-sm font-bold text-white transition hover:bg-white/10">
+                    Explore products
+                </a>
+                {% endif %}
+            </div>
+        </div>
+        <div class="relative flex min-h-72 items-center justify-center overflow-hidden bg-gradient-to-br from-orange-500/10 to-brand-500/20 p-8">
+            <span class="absolute h-64 w-64 rounded-full bg-orange-500/20 blur-3xl" aria-hidden="true"></span>
+            <div class="relative w-full max-w-sm rounded-3xl border border-white/15 bg-white/10 p-6 shadow-2xl backdrop-blur">
+                <div class="flex items-center gap-4">
+                    <span class="grid h-14 w-14 place-items-center rounded-2xl bg-orange-500 text-white shadow-lg shadow-orange-950/30">
+                        <i data-lucide="shopping-basket" class="h-7 w-7"></i>
+                    </span>
+                    <div>
+                        <p class="text-lg font-extrabold">Your local shop</p>
+                        <p class="mt-1 flex items-center gap-2 text-sm text-slate-300">
+                            <span class="h-2 w-2 rounded-full {% if config.is_open %}bg-green-400{% else %}bg-red-400{% endif %}"></span>
+                            {% if config.is_open %}Open for orders{% else %}Currently closed{% endif %}
+                        </p>
+                    </div>
+                </div>
+                <div class="mt-6 border-t border-white/15 pt-5">
+                    {% if config.free_delivery_threshold > 0 %}
+                    <p class="text-xs font-bold uppercase tracking-wider text-orange-200">Free delivery</p>
+                    <p class="mt-1 text-2xl font-extrabold">Over UGX {{ config.free_delivery_threshold|floatformat:"0g" }}</p>
+                    {% else %}
+                    <p class="text-xs font-bold uppercase tracking-wider text-orange-200">Local delivery</p>
+                    <p class="mt-1 text-2xl font-extrabold">To nearby apartments</p>
+                    {% endif %}
+                </div>
+                <i data-lucide="bike" class="absolute -bottom-4 -right-4 h-20 w-20 rotate-[-12deg] text-white/10"></i>
+            </div>
+        </div>
+    </section>
+
     {# ---------------- Popular searches ---------------- #}
     <div class="no-scrollbar -mx-4 mb-4 flex gap-2 overflow-x-auto px-4 pb-1" aria-label="Popular searches">
         {% for word in popular_searches %}
@@ -97,11 +150,11 @@
     {# ---------------- Category row ---------------- #}
     {% if pinned_groups %}
     <section class="mb-6" aria-labelledby="categories-title">
-        <div class="mb-1 flex items-center justify-between">
-            <h2 id="categories-title" class="text-[17px] font-extrabold tracking-tight text-slate-800">Shop by category</h2>
+        <div class="mb-2 flex items-center justify-between">
+            <h2 id="categories-title" class="text-[17px] font-extrabold tracking-tight text-slate-800 md:text-xl">Shop by category</h2>
             <a href="{% url 'all_categories' %}" class="text-sm font-bold text-brand-600">See all {{ category_count }}</a>
         </div>
-        <div class="snap-row no-scrollbar">
+        <div class="snap-row no-scrollbar home-category-row">
             {% for group in pinned_groups %}
             <a href="{% url 'product_list' group.id %}" class="flex w-[4.75rem] flex-col items-center gap-1.5 text-center active:scale-95">
                 {% cycle 'bg-orange-100' 'bg-amber-100' 'bg-lime-100' 'bg-sky-100' 'bg-rose-100' as tint silent %}
@@ -119,7 +172,7 @@
 
     {# ---------------- Delivery promise ---------------- #}
     {% if config.free_delivery_threshold > 0 %}
-    <div class="mb-6 flex items-center gap-3 rounded-2xl bg-brand-50 px-4 py-3 ring-1 ring-brand-200/70">
+    <div class="mb-6 flex items-center gap-3 rounded-2xl bg-brand-50 px-4 py-3 ring-1 ring-brand-200/70 md:hidden">
         <span class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-brand-600 text-white">
             <i data-lucide="bike" class="h-5 w-5"></i>
         </span>
@@ -133,10 +186,10 @@
     {# ---------------- Buy again ---------------- #}
     {% if frequent_products %}
     <section class="mb-6" aria-labelledby="buy-again-title">
-        <h2 id="buy-again-title" class="mb-1 text-[17px] font-extrabold tracking-tight text-slate-800">Buy again</h2>
-        <div class="snap-row no-scrollbar">
+        <h2 id="buy-again-title" class="mb-2 text-[17px] font-extrabold tracking-tight text-slate-800 md:text-xl">Buy again</h2>
+        <div class="snap-row no-scrollbar home-product-row">
             {% for product in frequent_products %}
-                <div class="w-[9.5rem]">
+                <div class="home-product-column w-[9.5rem]">
                     {% include "marketplace/_product_card.html" with product=product %}
                 </div>
             {% endfor %}
@@ -146,11 +199,11 @@
 
     {# ---------------- Featured campaign ---------------- #}
     {% if featured_products %}
-    <section class="mb-6" aria-labelledby="featured-title">
-        <h2 id="featured-title" class="mb-1 text-[17px] font-extrabold tracking-tight text-slate-800">Featured today</h2>
-        <div class="snap-row no-scrollbar">
+    <section id="featured-products" class="mb-6" aria-labelledby="featured-title">
+        <h2 id="featured-title" class="mb-2 text-[17px] font-extrabold tracking-tight text-slate-800 md:text-xl">Featured today</h2>
+        <div class="snap-row no-scrollbar home-product-row">
             {% for product in featured_products %}
-                <div class="w-[9.5rem]">
+                <div class="home-product-column w-[9.5rem]">
                     {% include "marketplace/_product_card.html" with product=product promo=True %}
                 </div>
             {% endfor %}
@@ -161,17 +214,17 @@
     {# ---------------- Shelves (managed in the admin) ---------------- #}
     {% for block in shelves %}
     <section class="mb-6" aria-labelledby="shelf-{{ block.shelf.id }}-title">
-        <div class="mb-1 flex items-center justify-between">
-            <h2 id="shelf-{{ block.shelf.id }}-title" class="text-[17px] font-extrabold tracking-tight text-slate-800">{{ block.shelf.title }}</h2>
+        <div class="mb-2 flex items-center justify-between">
+            <h2 id="shelf-{{ block.shelf.id }}-title" class="text-[17px] font-extrabold tracking-tight text-slate-800 md:text-xl">{{ block.shelf.title }}</h2>
             {% if block.shelf.kind == 'category' and block.shelf.group_id %}
                 <a href="{% url 'product_list' block.shelf.group_id %}" class="text-sm font-bold text-brand-600">See all</a>
             {% else %}
                 <a href="{% url 'shelf_detail' block.shelf.id %}" class="text-sm font-bold text-brand-600">See all</a>
             {% endif %}
         </div>
-        <div class="snap-row no-scrollbar">
+        <div class="snap-row no-scrollbar home-product-row">
             {% for item in block.items %}
-                <div class="w-[9.5rem]">
+                <div class="home-product-column w-[9.5rem]">
                     {% include "marketplace/_product_card.html" with product=item.product is_group=item.is_group parent_name=item.parent_name variant_count=item.variant_count kind_label=item.kind_label min_price=item.min_price image_product=item.image_product cover_override=item.cover_override %}
                 </div>
             {% endfor %}
@@ -183,7 +236,7 @@
     {% if discover_items %}
     <section class="mb-4" aria-labelledby="discover-title">
         <h2 id="discover-title" class="mb-3 text-[17px] font-extrabold tracking-tight text-slate-800">Discover more</h2>
-        <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
+        <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-7">
             {% include "marketplace/_discover_page.html" %}
         </div>
     </section>

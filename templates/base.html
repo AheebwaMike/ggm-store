@@ -11,7 +11,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <!-- Tailwind: compiled during deployment (scripts/build_css.sh); design tokens live in tailwind.config.js -->
-    <link rel="stylesheet" href="{% static 'css/tailwind.css' %}">
+    <link rel="stylesheet" href="{% static 'css/tailwind.css' %}?v=4">
 
     <!-- HTMX -->
     <script src="{% static 'vendor/htmx-1.9.12.min.js' %}"></script>
@@ -33,7 +33,7 @@
     <link rel="apple-touch-icon" href="/static/icons/apple-touch-icon.png">
     <link rel="icon" href="/static/icons/favicon.ico" type="image/x-icon">
 
-    <link rel="stylesheet" href="{% static 'css/styles.css' %}?v=8">
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}?v=12">
 
     <!-- Lucide icons, pinned and served from our own static files -->
     <script src="{% static 'vendor/lucide-1.67.0.min.js' %}"></script>
@@ -43,23 +43,24 @@
 
     {# ---------- Desktop header ---------- #}
     {% block desktop_header %}
+    {% if not in_staff_area %}
     <header class="hidden md:block sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200/70">
-        <div class="max-w-5xl mx-auto px-4 py-3 flex items-center gap-6">
-            <a href="{% url 'home' %}" class="flex shrink-0 items-center gap-2.5" aria-label="Gina General Merchandise, home">
-                <span class="grid h-10 w-10 place-items-center rounded-xl bg-brand-600 text-xl font-extrabold text-white" aria-hidden="true">G</span>
+        <div class="mx-auto flex max-w-[1800px] items-center gap-8 px-6 py-4">
+            <a href="{% url 'home' %}" class="flex shrink-0 items-center gap-3" aria-label="Gina General Merchandise, home">
+                <span class="grid h-12 w-12 place-items-center rounded-2xl bg-brand-600 text-2xl font-extrabold text-white shadow-sm" aria-hidden="true">G</span>
                 <span class="leading-none">
-                    <span class="block text-xl font-extrabold tracking-tight text-slate-900">Gina</span>
+                    <span class="block text-2xl font-extrabold tracking-tight text-slate-900">Gina</span>
                     <span class="mt-1 block text-[9.5px] font-bold uppercase tracking-[0.2em] text-brand-600">General Merchandise</span>
                 </span>
             </a>
 
-            <form method="get" action="{% url 'home' %}" role="search" class="relative flex-1 max-w-md">
-                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+            <form method="get" action="{% url 'home' %}" role="search" class="relative mx-auto w-full max-w-2xl">
+                <i data-lucide="search" class="pointer-events-none absolute left-5 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400"></i>
                 <input type="search" name="q" value="{{ query|default:'' }}" placeholder="Search milk, sugar, soap…"
-                       class="w-full h-10 rounded-full bg-slate-100 pl-10 pr-4 text-sm font-medium text-slate-800 placeholder:text-slate-400 focus:outline-none focus:bg-white focus:ring-2 focus:ring-brand-500/40">
+                       class="h-12 w-full rounded-full bg-slate-100 pl-14 pr-5 text-sm font-medium text-slate-800 placeholder:text-slate-400 transition focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/40">
             </form>
 
-            <div class="flex items-center gap-5 ml-auto">
+            <div class="ml-auto flex shrink-0 items-center gap-6">
                 {% if config.is_open %}
                 <span class="inline-flex items-center gap-1.5 text-xs font-bold text-green-700 bg-green-50 rounded-full px-2.5 py-1">
                     <span class="w-1.5 h-1.5 rounded-full bg-green-500"></span> Open
@@ -69,7 +70,6 @@
                     <span class="w-1.5 h-1.5 rounded-full bg-red-500"></span> Closed
                 </span>
                 {% endif %}
-                <a href="{% url 'customer_orders' %}" class="text-slate-600 hover:text-brand-600 font-semibold text-sm transition">My orders</a>
                 <a href="{% url 'cart_view' %}" class="flex items-center gap-2 text-slate-700 hover:text-brand-600 font-semibold text-sm transition">
                     <i data-lucide="shopping-bag" class="w-5 h-5"></i>
                     Cart
@@ -81,7 +81,22 @@
                 </a>
             </div>
         </div>
+        <div class="border-t border-slate-100 bg-white">
+            <nav class="no-scrollbar mx-auto flex h-12 max-w-[1800px] items-center gap-7 overflow-x-auto px-6 text-sm font-semibold text-slate-600"
+                 aria-label="Shop navigation">
+                <a href="{% url 'home' %}" class="shrink-0 transition hover:text-brand-600">Home</a>
+                <a href="{% url 'all_categories' %}" class="shrink-0 transition hover:text-brand-600">All categories</a>
+                {% if pinned_groups %}
+                    <span class="h-5 w-px shrink-0 bg-slate-200" aria-hidden="true"></span>
+                    {% for group in pinned_groups|slice:":3" %}
+                    <a href="{% url 'product_list' group.id %}" class="shrink-0 transition hover:text-brand-600">{{ group.name }}</a>
+                    {% endfor %}
+                {% endif %}
+                <a href="{% url 'customer_orders' %}" class="ml-auto shrink-0 transition hover:text-brand-600">My orders</a>
+            </nav>
+        </div>
     </header>
+    {% endif %}
     {% endblock %}
 
     {# ---------- Mobile header: pages override this block with the app bar ---------- #}
@@ -139,14 +154,50 @@
     {% endblock %}
 
     {# ---------- Main content ---------- #}
-    <main class="flex-1 w-full max-w-5xl mx-auto px-4 pt-5 pb-40 md:pb-10">
+    {% if in_staff_area %}
+    <button id="staff-sidebar-backdrop" type="button"
+            class="fixed inset-0 z-[60] hidden bg-slate-950/60 backdrop-blur-[1px] md:hidden"
+            aria-label="Close staff navigation"></button>
+    {% include "marketplace/_staff_sidebar.html" %}
+    <div id="staff-main" class="staff-main min-h-screen min-w-0">
+        <header class="sticky top-0 z-40 flex h-16 items-center gap-4 border-b border-slate-200 bg-white/95 px-4 shadow-sm backdrop-blur sm:px-6">
+            <button id="staff-sidebar-toggle" type="button"
+                    class="grid h-10 w-10 shrink-0 place-items-center rounded-xl text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900"
+                    aria-controls="staff-sidebar" aria-expanded="true" aria-label="Toggle staff navigation">
+                <i data-lucide="menu" class="h-5 w-5"></i>
+            </button>
+            <div class="min-w-0">
+                <p class="truncate text-sm font-bold text-slate-800">Staff workspace</p>
+                <p class="hidden text-xs text-slate-400 sm:block">Orders, catalog and store tools</p>
+            </div>
+            <div class="ml-auto flex items-center gap-2 text-xs font-semibold">
+                <span class="hidden rounded-full px-3 py-1.5 sm:inline-flex {% if config.is_open %}bg-green-50 text-green-700{% else %}bg-red-50 text-red-700{% endif %}">
+                    {% if config.is_open %}Store open{% else %}Store closed{% endif %}
+                </span>
+                <span class="grid h-9 w-9 place-items-center rounded-full bg-orange-50 text-sm font-bold text-orange-700 md:hidden" aria-hidden="true">
+                    {{ user.get_full_name|default:user.username|slice:":1"|upper }}
+                </span>
+            </div>
+        </header>
+        <main class="w-full px-4 py-5 sm:px-6 lg:px-8">
+    {% else %}
+    <main class="flex-1 w-full max-w-[1800px] mx-auto px-4 pt-5 pb-40 md:px-6 md:pb-10 xl:px-8">
+    {% endif %}
         {% block content %}{% endblock %}
+    {% if in_staff_area %}
+        </main>
+        <footer class="px-6 py-6 text-center text-xs text-slate-400">
+            GGM Store staff workspace
+        </footer>
+    </div>
+    {% else %}
     </main>
 
     {# ---------- Footer (desktop only; on phones it would sit under the nav) ---------- #}
     <footer class="hidden md:block text-center text-sm text-slate-500 py-6">
         &copy; {% now "Y" %} GGM Store. Delivering to nearby apartments.
     </footer>
+    {% endif %}
 
     {# ---------- Floating cart bar (filled by /cart/bar/, empty when the cart is empty) ---------- #}
     {% block cart_bar %}
@@ -168,6 +219,7 @@
 
     {# ---------- Mobile bottom navigation ---------- #}
     {% block bottom_nav %}
+    {% if not in_staff_area %}
     {% with u=request.resolver_match.url_name %}
     <nav class="md:hidden fixed bottom-0 inset-x-0 z-50 bg-white border-t border-slate-200/80 pb-safe" aria-label="Main">
         <div class="grid grid-cols-3 h-16">
@@ -201,7 +253,83 @@
         </div>
     </nav>
     {% endwith %}
+    {% endif %}
     {% endblock %}
+
+    {% if in_staff_area %}
+    <script>
+        (function () {
+            const sidebar = document.getElementById('staff-sidebar');
+            const toggle = document.getElementById('staff-sidebar-toggle');
+            const closeButton = document.querySelector('[data-staff-sidebar-close]');
+            const backdrop = document.getElementById('staff-sidebar-backdrop');
+            const desktop = window.matchMedia('(min-width: 768px)');
+            const collapsedKey = 'ggm_staff_sidebar_collapsed';
+            if (!sidebar || !toggle || !backdrop) return;
+
+            function updateToggle() {
+                const expanded = desktop.matches
+                    ? !document.body.classList.contains('staff-sidebar-collapsed')
+                    : !sidebar.classList.contains('-translate-x-full');
+                toggle.setAttribute('aria-expanded', String(expanded));
+                toggle.setAttribute('aria-label', expanded ? 'Collapse staff navigation' : 'Open staff navigation');
+            }
+
+            function closeDrawer() {
+                sidebar.classList.add('-translate-x-full');
+                backdrop.classList.add('hidden');
+                document.body.classList.remove('overflow-hidden');
+                updateToggle();
+            }
+
+            function setDesktopState() {
+                if (desktop.matches) {
+                    closeDrawer();
+                    document.body.classList.toggle(
+                        'staff-sidebar-collapsed',
+                        localStorage.getItem(collapsedKey) === 'true'
+                    );
+                } else {
+                    document.body.classList.remove('staff-sidebar-collapsed');
+                }
+                updateToggle();
+            }
+
+            toggle.addEventListener('click', function () {
+                if (desktop.matches) {
+                    const collapsed = document.body.classList.toggle('staff-sidebar-collapsed');
+                    localStorage.setItem(collapsedKey, String(collapsed));
+                    updateToggle();
+                    return;
+                }
+
+                const isOpen = !sidebar.classList.contains('-translate-x-full');
+                if (isOpen) {
+                    closeDrawer();
+                } else {
+                    sidebar.classList.remove('-translate-x-full');
+                    backdrop.classList.remove('hidden');
+                    document.body.classList.add('overflow-hidden');
+                    updateToggle();
+                    if (closeButton) closeButton.focus();
+                }
+            });
+
+            if (closeButton) closeButton.addEventListener('click', closeDrawer);
+            backdrop.addEventListener('click', closeDrawer);
+            sidebar.querySelectorAll('a').forEach(function (link) {
+                link.addEventListener('click', function () {
+                    if (!desktop.matches) closeDrawer();
+                });
+            });
+            document.addEventListener('keydown', function (event) {
+                if (event.key === 'Escape' && !desktop.matches) closeDrawer();
+            });
+            desktop.addEventListener('change', setDesktopState);
+            setDesktopState();
+        })();
+    </script>
+    {% endif %}
 
     <script>
         // ---- Service worker + web push (unchanged behaviour) ----

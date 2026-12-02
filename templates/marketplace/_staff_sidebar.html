@@ -1,0 +1,110 @@
+{% with current_url=request.resolver_match.url_name %}
+<aside id="staff-sidebar"
+       class="staff-sidebar fixed inset-y-0 left-0 z-[70] flex w-72 -translate-x-full flex-col border-r border-slate-800 bg-slate-950 text-white shadow-2xl transition-all duration-200 md:translate-x-0"
+       aria-label="Staff navigation">
+    <div class="flex items-center justify-between border-b border-white/10 px-4 py-4">
+        <a href="{% url 'staff_orders' %}" class="staff-brand flex min-w-0 items-center gap-3" aria-label="Staff orders">
+            <span class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-orange-600 text-lg font-extrabold text-white" aria-hidden="true">G</span>
+            <span class="staff-brand-copy min-w-0">
+                <span class="block truncate text-sm font-extrabold tracking-wide">GGM STORE</span>
+                <span class="mt-0.5 block text-[11px] font-medium text-slate-400">Staff workspace</span>
+            </span>
+        </a>
+        <button type="button" data-staff-sidebar-close
+                class="grid h-9 w-9 shrink-0 place-items-center rounded-lg text-slate-300 hover:bg-white/10 hover:text-white md:hidden"
+                aria-label="Close staff navigation">
+            <i data-lucide="x" class="h-5 w-5"></i>
+        </button>
+    </div>
+
+    <div class="staff-profile flex items-center gap-3 border-b border-white/10 px-4 py-4">
+        <span class="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-slate-700 text-sm font-bold text-white"
+              role="img" aria-label="Signed in as {{ user.get_full_name|default:user.username }}">
+            {{ user.get_full_name|default:user.username|slice:":1"|upper }}
+        </span>
+        <span class="staff-profile-copy min-w-0">
+            <span class="block truncate text-sm font-bold">{{ user.get_full_name|default:user.username }}</span>
+            <span class="mt-0.5 block text-xs text-slate-400">{% if user.is_superuser %}Administrator{% else %}Staff account{% endif %}</span>
+        </span>
+    </div>
+
+    <nav class="min-h-0 flex-1 space-y-5 overflow-y-auto px-3 py-5" aria-label="Staff tools">
+        <div class="staff-nav-group space-y-1">
+            <p class="staff-section-label px-3 text-[10px] font-bold uppercase tracking-[0.16em] text-slate-500">Operations</p>
+            <a href="{% url 'staff_orders' %}" title="Orders" aria-label="Orders"
+               {% if current_url == 'staff_orders' or current_url == 'staff_order_detail' %}aria-current="page"{% endif %}
+               class="staff-nav-link flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-300 transition-colors hover:bg-white/10 hover:text-white {% if current_url == 'staff_orders' or current_url == 'staff_order_detail' %}bg-orange-600 text-white hover:bg-orange-600{% endif %}">
+                <i data-lucide="shopping-bag" class="h-5 w-5 shrink-0"></i><span class="staff-nav-label">Orders</span>
+            </a>
+            <a href="{% url 'staff_manifest' %}" title="Delivery manifest" aria-label="Delivery manifest" target="_blank" rel="noopener"
+               {% if current_url == 'staff_manifest' %}aria-current="page"{% endif %}
+               class="staff-nav-link flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-300 transition-colors hover:bg-white/10 hover:text-white">
+                <i data-lucide="clipboard-list" class="h-5 w-5 shrink-0"></i><span class="staff-nav-label">Delivery manifest</span>
+            </a>
+        </div>
+
+        <div class="staff-nav-group space-y-1">
+            <p class="staff-section-label px-3 text-[10px] font-bold uppercase tracking-[0.16em] text-slate-500">Catalog</p>
+            <a href="{% url 'staff_stock' %}" title="Manage stock" aria-label="Manage stock"
+               {% if current_url == 'staff_stock' %}aria-current="page"{% endif %}
+               class="staff-nav-link flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-300 transition-colors hover:bg-white/10 hover:text-white {% if current_url == 'staff_stock' %}bg-orange-600 text-white hover:bg-orange-600{% endif %}">
+                <i data-lucide="boxes" class="h-5 w-5 shrink-0"></i><span class="staff-nav-label">Manage stock</span>
+            </a>
+            <a href="{% url 'staff_photo_todo' %}" title="Product photo to-do" aria-label="Product photos"
+               {% if current_url == 'staff_photo_todo' %}aria-current="page"{% endif %}
+               class="staff-nav-link flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-300 transition-colors hover:bg-white/10 hover:text-white {% if current_url == 'staff_photo_todo' %}bg-orange-600 text-white hover:bg-orange-600{% endif %}">
+                <i data-lucide="camera" class="h-5 w-5 shrink-0"></i><span class="staff-nav-label">Product photos</span>
+            </a>
+            <a href="{% url 'staff_families' %}" title="Group product families" aria-label="Product families"
+               {% if current_url == 'staff_families' %}aria-current="page"{% endif %}
+               class="staff-nav-link flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-300 transition-colors hover:bg-white/10 hover:text-white {% if current_url == 'staff_families' %}bg-orange-600 text-white hover:bg-orange-600{% endif %}">
+                <i data-lucide="layers" class="h-5 w-5 shrink-0"></i><span class="staff-nav-label">Product families</span>
+            </a>
+            <a href="{% url 'staff_category_merge' %}" title="Merge categories" aria-label="Merge categories"
+               {% if current_url == 'staff_category_merge' or current_url == 'staff_category_merge_apply' or current_url == 'staff_category_merge_undo' %}aria-current="page"{% endif %}
+               class="staff-nav-link flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-300 transition-colors hover:bg-white/10 hover:text-white {% if current_url == 'staff_category_merge' or current_url == 'staff_category_merge_apply' or current_url == 'staff_category_merge_undo' %}bg-orange-600 text-white hover:bg-orange-600{% endif %}">
+                <i data-lucide="git-merge" class="h-5 w-5 shrink-0"></i><span class="staff-nav-label">Merge categories</span>
+            </a>
+        </div>
+
+        <div class="staff-nav-group space-y-1">
+            <p class="staff-section-label px-3 text-[10px] font-bold uppercase tracking-[0.16em] text-slate-500">Store</p>
+            <a href="{% url 'staff_qr_list' %}" title="Apartment QR codes" aria-label="Apartment QR codes"
+               {% if current_url == 'staff_qr_list' %}aria-current="page"{% endif %}
+               class="staff-nav-link flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-300 transition-colors hover:bg-white/10 hover:text-white {% if current_url == 'staff_qr_list' %}bg-orange-600 text-white hover:bg-orange-600{% endif %}">
+                <i data-lucide="qr-code" class="h-5 w-5 shrink-0"></i><span class="staff-nav-label">Apartment QR codes</span>
+            </a>
+            <a href="{% url 'staff_settings' %}" title="Store settings" aria-label="Store settings"
+               {% if current_url == 'staff_settings' %}aria-current="page"{% endif %}
+               class="staff-nav-link flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-300 transition-colors hover:bg-white/10 hover:text-white {% if current_url == 'staff_settings' %}bg-orange-600 text-white hover:bg-orange-600{% endif %}">
+                <i data-lucide="settings" class="h-5 w-5 shrink-0"></i><span class="staff-nav-label">Store settings</span>
+            </a>
+        </div>
+
+        {% if user.is_superuser %}
+        <div class="staff-nav-group space-y-1">
+            <p class="staff-section-label px-3 text-[10px] font-bold uppercase tracking-[0.16em] text-slate-500">Administration</p>
+            <a href="{% url 'owner_dashboard' %}" title="Business dashboard" aria-label="Business dashboard"
+               {% if current_url == 'owner_dashboard' %}aria-current="page"{% endif %}
+               class="staff-nav-link flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-300 transition-colors hover:bg-white/10 hover:text-white {% if current_url == 'owner_dashboard' %}bg-orange-600 text-white hover:bg-orange-600{% endif %}">
+                <i data-lucide="chart-no-axes-combined" class="h-5 w-5 shrink-0"></i><span class="staff-nav-label">Business dashboard</span>
+            </a>
+        </div>
+        {% endif %}
+    </nav>
+
+    <div class="space-y-1 border-t border-white/10 px-3 py-3">
+        <a href="{% url 'home' %}" title="View storefront" aria-label="View storefront"
+           class="staff-nav-link flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-300 transition-colors hover:bg-white/10 hover:text-white">
+            <i data-lucide="store" class="h-5 w-5 shrink-0"></i><span class="staff-nav-label">View storefront</span>
+        </a>
+        <form method="post" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <button type="submit" title="Sign out" aria-label="Sign out"
+                    class="staff-nav-link flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-300 transition-colors hover:bg-red-500/15 hover:text-red-200">
+                <i data-lucide="log-out" class="h-5 w-5 shrink-0"></i><span class="staff-nav-label">Sign out</span>
+            </button>
+        </form>
+    </div>
+</aside>
+{% endwith %}
