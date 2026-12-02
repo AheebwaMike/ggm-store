@@ -18,53 +18,11 @@
 
 <div class="max-w-5xl mx-auto">
     {% include "marketplace/_store_status_banner.html" %}
-    <div class="flex items-center justify-between mb-6">
+    <div class="mb-6">
         <h1 class="text-2xl font-bold text-slate-800 flex items-center gap-2">
             <i data-lucide="layout-dashboard" class="w-6 h-6 text-orange-500"></i> Orders
         </h1>
-        <div class="flex items-center gap-3">
-            {% if user.is_superuser %}
-            <a href="{% url 'owner_dashboard' %}" class="text-sm font-medium text-orange-600 hover:text-orange-700 bg-orange-50 px-3 py-1.5 rounded-lg border border-orange-200 transition-colors shadow-sm flex items-center gap-1">
-                <i data-lucide="bar-chart-2" class="w-4 h-4"></i> Dashboard
-            </a>
-            {% endif %}
-            <a href="{% url 'staff_manifest' %}" target="_blank" rel="noopener" class="text-sm font-medium text-slate-600 hover:text-orange-600 bg-white px-3 py-1.5 rounded-lg border border-slate-200 transition-colors shadow-sm flex items-center gap-1">
-                <i data-lucide="clipboard-list" class="w-4 h-4"></i> Manifest
-            </a>
-            <a href="{% url 'staff_settings' %}" class="text-sm font-medium text-slate-600 hover:text-orange-600 bg-white px-3 py-1.5 rounded-lg border border-slate-200 transition-colors shadow-sm flex items-center gap-1">
-                <i data-lucide="settings" class="w-4 h-4"></i> Settings
-            </a>
-            <a href="{% url 'staff_stock' %}" class="text-sm font-medium text-slate-600 hover:text-orange-600 bg-white px-3 py-1.5 rounded-lg border border-slate-200 transition-colors shadow-sm">
-                Stock
-            </a>
-            <form method="post" action="{% url 'logout' %}">
-                {% csrf_token %}
-                <button type="submit" class="text-sm font-medium text-slate-500 hover:text-red-600">Logout</button>
-            </form>
-        </div>
     </div>
-
-    <section class="mb-6" aria-labelledby="staff-tools-title">
-        <h2 id="staff-tools-title" class="mb-3 text-sm font-bold uppercase tracking-wide text-slate-500">Staff tools</h2>
-        <div class="grid grid-cols-2 gap-3 md:grid-cols-4">
-            <a href="{% url 'staff_qr_list' %}" class="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-3 text-sm font-semibold text-slate-700 shadow-sm transition-colors hover:border-orange-200 hover:text-orange-700">
-                <i data-lucide="qr-code" class="h-5 w-5 shrink-0 text-orange-600"></i>
-                <span>Apartment QR codes</span>
-            </a>
-            <a href="{% url 'staff_photo_todo' %}" class="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-3 text-sm font-semibold text-slate-700 shadow-sm transition-colors hover:border-orange-200 hover:text-orange-700">
-                <i data-lucide="camera" class="h-5 w-5 shrink-0 text-orange-600"></i>
-                <span>Product photo to-do</span>
-            </a>
-            <a href="{% url 'staff_families' %}" class="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-3 text-sm font-semibold text-slate-700 shadow-sm transition-colors hover:border-orange-200 hover:text-orange-700">
-                <i data-lucide="layers" class="h-5 w-5 shrink-0 text-orange-600"></i>
-                <span>Group product families</span>
-            </a>
-            <a href="{% url 'staff_category_merge' %}" class="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-3 text-sm font-semibold text-slate-700 shadow-sm transition-colors hover:border-orange-200 hover:text-orange-700">
-                <i data-lucide="git-merge" class="h-5 w-5 shrink-0 text-orange-600"></i>
-                <span>Merge categories</span>
-            </a>
-        </div>
-    </section>
 
     <nav class="flex overflow-x-auto gap-2 mb-6 pb-2 snap-x hide-scrollbar" aria-label="Filter orders">
         <a href="?status=new" class="snap-start shrink-0 flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold transition-all {% if status == 'new' %}bg-orange-600 text-white shadow-sm{% else %}bg-white text-slate-600 border border-slate-200 hover:bg-slate-50{% endif %}">

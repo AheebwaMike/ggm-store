@@ -11,6 +11,48 @@ html {
     -webkit-tap-highlight-color: transparent;
 }
 
+/* ---- Staff workspace sidebar ---- */
+.staff-main {
+    width: 100%;
+    margin-left: 0;
+    transition: margin-left 0.2s ease;
+}
+.staff-sidebar {
+    width: 18rem;
+    transition: width 0.2s ease, transform 0.2s ease;
+}
+@media (min-width: 768px) {
+    .staff-main {
+        width: calc(100% - 18rem);
+        margin-left: 18rem;
+    }
+    .staff-sidebar {
+        width: 18rem;
+    }
+    body.staff-sidebar-collapsed .staff-main {
+        width: calc(100% - 5rem);
+        margin-left: 5rem;
+    }
+    body.staff-sidebar-collapsed .staff-sidebar {
+        width: 5rem;
+    }
+    body.staff-sidebar-collapsed .staff-sidebar .staff-brand-copy,
+    body.staff-sidebar-collapsed .staff-sidebar .staff-profile-copy,
+    body.staff-sidebar-collapsed .staff-sidebar .staff-nav-label,
+    body.staff-sidebar-collapsed .staff-sidebar .staff-section-label {
+        display: none;
+    }
+    body.staff-sidebar-collapsed .staff-sidebar .staff-brand,
+    body.staff-sidebar-collapsed .staff-sidebar .staff-profile,
+    body.staff-sidebar-collapsed .staff-sidebar .staff-nav-link {
+        justify-content: center;
+    }
+    body.staff-sidebar-collapsed .staff-sidebar .staff-nav-link {
+        padding-left: 0.75rem;
+        padding-right: 0.75rem;
+    }
+}
+
 /* ---- Safe areas (notches and home indicators) ---- */
 .pt-safe { padding-top: var(--safe-top); }
 .pb-safe { padding-bottom: var(--safe-bottom); }
