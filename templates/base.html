@@ -11,7 +11,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <!-- Tailwind: compiled during deployment (scripts/build_css.sh); design tokens live in tailwind.config.js -->
-    <link rel="stylesheet" href="{% static 'css/tailwind.css' %}?v=8">
+    <link rel="stylesheet" href="{% static 'css/tailwind.css' %}?v=11">
 
     <!-- HTMX -->
     <script src="{% static 'vendor/htmx-1.9.12.min.js' %}"></script>
@@ -45,22 +45,45 @@
     {% block desktop_header %}
     {% if not in_staff_area %}
     <header class="hidden md:block sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200/70">
-        <div class="mx-auto flex max-w-[1800px] items-center gap-8 px-6 py-4">
+        <div class="mx-auto flex max-w-[1800px] items-center justify-between gap-2 px-4 py-3 lg:gap-5 lg:px-6">
             <a href="{% url 'home' %}" class="flex shrink-0 items-center gap-3" aria-label="Gina General Merchandise, home">
-                <span class="grid h-12 w-12 place-items-center rounded-2xl bg-brand-600 text-2xl font-extrabold text-white shadow-sm" aria-hidden="true">G</span>
+                <span class="relative grid h-10 w-10 place-items-center rounded-[15px] bg-orange-50 text-brand-600 shadow-sm ring-1 ring-orange-100 lg:h-12 lg:w-12 lg:rounded-[17px]" aria-hidden="true">
+                    <svg class="h-6 w-6 lg:h-7 lg:w-7" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M10 19h28l-3.2 16.1a3 3 0 0 1-2.9 2.4H16.1a3 3 0 0 1-2.9-2.4L10 19Z" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+                        <path d="m16 19 8-11 8 11M19 25v6m10-6v6" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    <span class="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-white bg-amber-400"></span>
+                </span>
                 <span class="leading-none">
-                    <span class="block text-2xl font-extrabold tracking-tight text-slate-900">Gina</span>
-                    <span class="mt-1 block text-[9.5px] font-bold uppercase tracking-[0.2em] text-brand-600">General Merchandise</span>
+                    <span class="block text-[20px] font-extrabold tracking-[-0.045em] text-slate-900 lg:text-[23px]"><span class="text-brand-600">G</span>ina</span>
+                    <span class="mt-1.5 block text-[7px] font-extrabold uppercase tracking-[0.12em] text-slate-500 lg:text-[9px] lg:tracking-[0.19em]">General Merchandise</span>
+                    <span class="mt-1 block h-0.5 w-8 rounded-full bg-gradient-to-r from-brand-500 to-amber-400" aria-hidden="true"></span>
                 </span>
             </a>
 
-            <form method="get" action="{% url 'home' %}" role="search" class="relative mx-auto w-full max-w-2xl">
-                <i data-lucide="search" class="pointer-events-none absolute left-5 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400"></i>
-                <input type="search" name="q" value="{{ query|default:'' }}" placeholder="Search milk, sugar, soap…"
-                       class="h-12 w-full rounded-full bg-slate-100 pl-14 pr-5 text-sm font-medium text-slate-800 placeholder:text-slate-400 transition focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/40">
-            </form>
+            <nav class="flex shrink-0 items-center gap-0 rounded-2xl border border-slate-200 bg-slate-50 p-1 shadow-sm lg:gap-1 lg:p-1.5"
+                 aria-label="Shop navigation">
+                {% with current_url=request.resolver_match.url_name %}
+                <a href="{% url 'home' %}"
+                   class="inline-flex h-9 shrink-0 items-center gap-1 rounded-xl px-2 text-xs font-bold transition lg:h-11 lg:gap-2 lg:px-4 lg:text-sm {% if current_url == 'home' %}bg-white text-brand-700 shadow-sm{% else %}text-slate-600 hover:bg-white hover:text-brand-700{% endif %}">
+                    <i data-lucide="home" class="h-3.5 w-3.5 lg:h-4 lg:w-4" aria-hidden="true"></i> Home
+                </a>
+                <a href="{% url 'all_categories' %}"
+                   class="inline-flex h-9 shrink-0 items-center gap-1 rounded-xl px-2 text-xs font-bold transition lg:h-11 lg:gap-2 lg:px-4 lg:text-sm {% if current_url == 'all_categories' or current_url == 'product_list' %}bg-white text-brand-700 shadow-sm{% else %}text-slate-600 hover:bg-white hover:text-brand-700{% endif %}">
+                    <i data-lucide="layout-grid" class="h-3.5 w-3.5 lg:h-4 lg:w-4" aria-hidden="true"></i> All categories
+                </a>
+                {% endwith %}
+                <button type="button" disabled title="Coming soon"
+                        aria-label="Request Product, coming soon"
+                        class="relative inline-flex h-9 shrink-0 cursor-not-allowed items-center gap-1 rounded-xl bg-orange-50 px-2 text-xs font-bold text-brand-700 lg:h-11 lg:gap-2 lg:px-4 lg:text-sm">
+                    <i data-lucide="package-search" class="h-3.5 w-3.5 lg:h-4 lg:w-4" aria-hidden="true"></i> Request Product
+                    <span class="absolute -right-3 -top-2 inline-flex rotate-6 items-center gap-1 rounded-full bg-orange-500 px-2 py-1 text-[9px] font-extrabold uppercase tracking-wide text-white shadow-sm ring-2 ring-white">
+                        <i data-lucide="star" class="h-3 w-3 fill-current" aria-hidden="true"></i> NEW
+                    </span>
+                </button>
+            </nav>
 
-            <div class="ml-auto flex shrink-0 items-center gap-6">
+            <div class="flex shrink-0 items-center gap-2 lg:gap-6">
                 {% if config.is_open %}
                 <span class="inline-flex items-center gap-1.5 text-xs font-bold text-green-700 bg-green-50 rounded-full px-2.5 py-1">
                     <span class="w-1.5 h-1.5 rounded-full bg-green-500"></span> Open
@@ -70,8 +93,8 @@
                     <span class="w-1.5 h-1.5 rounded-full bg-red-500"></span> Closed
                 </span>
                 {% endif %}
-                <a href="{% url 'cart_view' %}" class="group inline-flex h-12 items-center gap-3 rounded-2xl border border-slate-200 bg-white px-3 text-sm font-bold text-slate-700 shadow-sm transition hover:border-brand-200 hover:bg-brand-50/50 hover:text-brand-700">
-                    <span class="relative grid h-9 w-9 place-items-center rounded-xl bg-brand-50 text-brand-600 transition-colors group-hover:bg-brand-100">
+                <a href="{% url 'cart_view' %}" class="group inline-flex h-10 items-center gap-2 rounded-2xl border border-slate-200 bg-white px-2 text-sm font-bold text-slate-700 shadow-sm transition hover:border-brand-200 hover:bg-brand-50/50 hover:text-brand-700 lg:h-12 lg:gap-3 lg:px-3">
+                    <span class="relative grid h-8 w-8 place-items-center rounded-xl bg-brand-50 text-brand-600 transition-colors group-hover:bg-brand-100 lg:h-9 lg:w-9">
                         <i data-lucide="shopping-bag" class="h-5 w-5" aria-hidden="true"></i>
                         <span id="cart-count-desktop"
                               class="absolute -right-2 -top-2 hidden inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-brand-600 px-1.5 text-[11px] font-bold leading-none text-white ring-2 ring-white"
@@ -84,19 +107,12 @@
                 </a>
             </div>
         </div>
-        <div class="border-t border-slate-100 bg-white">
-            <nav class="no-scrollbar mx-auto flex h-12 max-w-[1800px] items-center gap-7 overflow-x-auto px-6 text-sm font-semibold text-slate-600"
-                 aria-label="Shop navigation">
-                <a href="{% url 'home' %}" class="shrink-0 transition hover:text-brand-600">Home</a>
-                <a href="{% url 'all_categories' %}" class="shrink-0 transition hover:text-brand-600">All categories</a>
-                {% if pinned_groups %}
-                    <span class="h-5 w-px shrink-0 bg-slate-200" aria-hidden="true"></span>
-                    {% for group in pinned_groups|slice:":3" %}
-                    <a href="{% url 'product_list' group.id %}" class="shrink-0 transition hover:text-brand-600">{{ group.name }}</a>
-                    {% endfor %}
-                {% endif %}
-                <a href="{% url 'customer_orders' %}" class="ml-auto shrink-0 transition hover:text-brand-600">My orders</a>
-            </nav>
+        <div class="border-t border-slate-100 bg-white px-4 py-3">
+            <form method="get" action="{% url 'home' %}" role="search" class="relative mx-auto w-full max-w-2xl">
+                <i data-lucide="search" class="pointer-events-none absolute left-5 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400"></i>
+                <input type="search" name="q" value="{{ query|default:'' }}" placeholder="Search milk, sugar, soap…"
+                       class="h-12 w-full rounded-full bg-slate-100 pl-14 pr-5 text-sm font-medium text-slate-800 placeholder:text-slate-400 transition focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/40">
+            </form>
         </div>
     </header>
     {% endif %}
@@ -111,10 +127,16 @@
             <div class="flex items-center justify-between gap-3">
                 {% if on_home == 'home' %}
                 <div class="flex min-w-0 items-center gap-2.5">
-                    <span class="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-white text-[22px] font-extrabold text-brand-600 shadow-sm" aria-hidden="true">G</span>
+                    <span class="relative grid h-10 w-10 shrink-0 place-items-center rounded-[15px] bg-white text-brand-600 shadow-sm ring-1 ring-white/70" aria-hidden="true">
+                        <svg class="h-6 w-6" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M10 19h28l-3.2 16.1a3 3 0 0 1-2.9 2.4H16.1a3 3 0 0 1-2.9-2.4L10 19Z" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+                            <path d="m16 19 8-11 8 11M19 25v6m10-6v6" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                        <span class="absolute bottom-1 right-1 h-1.5 w-1.5 rounded-full bg-amber-400"></span>
+                    </span>
                     <div class="min-w-0">
-                        <p class="text-[19px] font-extrabold leading-none tracking-tight">Gina</p>
-                        <p class="mt-1 text-[9.5px] font-bold uppercase leading-none tracking-[0.2em] text-orange-100">General Merchandise</p>
+                        <p class="text-[20px] font-extrabold leading-none tracking-[-0.04em]"><span class="text-amber-200">G</span>ina</p>
+                        <p class="mt-1.5 text-[9px] font-extrabold uppercase leading-none tracking-[0.16em] text-orange-100">General Merchandise</p>
                     </div>
                 </div>
                 {% else %}
