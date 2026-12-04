@@ -275,7 +275,17 @@ class HomePageTests(TestCase):
 
         response = self.client.get('/')
 
+        self.assertContains(response, 'aria-label="Gina General Merchandise, home"')
+        self.assertContains(response, 'viewBox="0 0 48 48"', count=2)
+        self.assertContains(response, 'General Merchandise')
+        html = response.content.decode()
+        self.assertLess(html.index('aria-label="Gina General Merchandise, home"'), html.index('aria-label="Shop navigation"'))
+        self.assertLess(html.index('aria-label="Shop navigation"'), html.index('id="cart-count-desktop"'))
+        self.assertLess(html.index('id="cart-count-desktop"'), html.index('placeholder="Search milk, sugar, soap…'))
         self.assertContains(response, 'aria-label="Shop navigation"')
+        self.assertContains(response, 'flex shrink-0 items-center gap-0 rounded-2xl')
+        self.assertContains(response, 'aria-label="Request Product, coming soon"')
+        self.assertContains(response, 'NEW')
         self.assertContains(response, 'Everyday essentials,')
         self.assertContains(response, 'hidden overflow-hidden rounded-[2rem]')
         self.assertContains(response, 'max-w-[1800px]')
