@@ -1912,6 +1912,45 @@ class BulkOptionBackendTests(TestCase):
         self.assertNotIn(f'{self.product.pk}:{self.carton.pk}', payload)
 
 
+@override_settings(STORAGES={
+    'default': {'BACKEND': 'django.core.files.storage.FileSystemStorage'},
+    'staticfiles': {'BACKEND': 'django.contrib.staticfiles.storage.StaticFilesStorage'},
+})
+class VariantPickerTests(TestCase):
+    def setUp(self):
+        StoreConfig.objects.get_or_create(pk=1)
+        self.small = Product.objects.create(
+            code='VARIANT001',
+            name='Cola 330ML',
+            parent_group='Cola',
+            variant_label='330ML',
+            selling_price=Decimal('1000.00'),
+            stock_quantity=Decimal('20.00'),
+        )
+        self.large = Product.objects.create(
+            code='VARIANT002',
+            name='Cola 500ML',
+            parent_group='Cola',
+            variant_label='500ML',
+            selling_price=Decimal('1500.00'),
+            stock_quantity=Decimal('20.00'),
+        )
+
+    def test_variant_pills_swap_only_the_variant_panel_and_batch_add(self):
+        response = self.client.get(reverse('product_options', args=[self.small.pk]))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'id="sheet-variant-panel"')
+        self.assertContains(response, 'hx-target="#sheet-variant-panel"')
+        self.assertContains(response, 'hx-select="#sheet-variant-panel"')
+        self.assertContains(response, 'hx-swap="outerHTML"')
+        self.assertContains(response, 'hx-post="/cart/add-many/"')
+        self.assertContains(response, f'data-variant-id="{self.small.pk}"')
+        self.assertContains(response, f'data-variant-id="{self.large.pk}"')
+        self.assertContains(response, 'name="items"')
+        self.assertContains(response, 'Add selected to cart')
+
+
 class AddManyToCartTests(TestCase):
     """Batch-add endpoint (precursor to basket-builder sheet)."""
 

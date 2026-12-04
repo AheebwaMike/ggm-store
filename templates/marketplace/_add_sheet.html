@@ -1,21 +1,13 @@
+<script>window.ggmVariantDrafts = {};</script>
 <div class="fixed inset-0 z-[55]" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
     <div class="sheet-backdrop absolute inset-0 bg-slate-900/50" onclick="ggmCloseSheet()"></div>
 
     <div class="sheet-panel absolute inset-x-0 bottom-0 mx-auto flex max-h-[85vh] w-full max-w-lg flex-col rounded-t-3xl bg-white shadow-bar md:bottom-auto md:top-1/2 md:-translate-y-1/2 md:rounded-3xl">
-        <div class="flex items-start gap-3 px-5 pb-2 pt-5">
+        <div class="flex items-start gap-3 px-5 pb-3 pt-5">
             <div class="min-w-0 flex-1">
                 <p id="sheet-title" class="text-lg font-extrabold leading-snug tracking-tight text-slate-800">{{ family_name }}</p>
-                {% if current_qty > 0 %}
-                    <p class="mt-0.5 text-xs font-semibold text-brand-700">You have {{ current_qty }} in cart</p>
-                {% elif variants|length > 1 %}
+                {% if variants|length > 1 %}
                     <p class="mt-0.5 text-xs font-medium text-slate-500">Choose a {{ kind_word }}</p>
-                {% endif %}
-                {% if not config.ghost_stock_enabled and product.stock_quantity > 0 %}
-                    <p class="mt-1 text-xs font-medium text-slate-500" data-stock-available>
-                        Only {{ product.stock_quantity|floatformat:"-2" }} available
-                    </p>
-                {% elif not config.ghost_stock_enabled and product.stock_quantity <= 0 %}
-                    <p class="mt-1 text-xs font-bold text-red-600">Out of stock</p>
                 {% endif %}
             </div>
             <button type="button" onclick="ggmCloseSheet()" aria-label="Close"
@@ -24,29 +16,45 @@
             </button>
         </div>
 
-        <div class="mx-5 mb-3 aspect-[4/3] overflow-hidden rounded-2xl bg-brand-50">
-            <img src="{% if product.image %}{{ product.image.url }}{% endif %}"
-                 alt="{{ product.name }}"
-                 class="h-full w-full object-contain {% if not product.image %}hidden{% endif %}"
-                 data-sheet-hero-img
-                 data-product-image="{% if product.image %}{{ product.image.url }}{% endif %}">
-            <span class="grid h-full w-full place-items-center text-orange-200 {% if product.image %}hidden{% endif %}"
-                  data-sheet-hero-placeholder>
-                <i data-lucide="shopping-basket" class="h-16 w-16"></i>
-            </span>
-        </div>
+        <div id="sheet-variant-panel" class="flex-1 overflow-y-auto px-5">
+            {% if not config.ghost_stock_enabled and product.stock_quantity > 0 %}
+                <p class="mb-2 text-xs font-medium text-slate-500" data-stock-available>
+                    Only {{ product.stock_quantity|floatformat:"-2" }} available
+                </p>
+            {% elif not config.ghost_stock_enabled and product.stock_quantity <= 0 %}
+                <p class="mb-2 text-xs font-bold text-red-600">Out of stock</p>
+            {% endif %}
 
-        <div class="flex-1 overflow-y-auto px-5">
+            {% if current_qty > 0 %}
+                <p class="mb-2 text-xs font-semibold text-brand-700">You have {{ current_qty }} in cart</p>
+            {% endif %}
+
+            <div class="mb-3 aspect-[4/3] overflow-hidden rounded-2xl bg-brand-50">
+                <img src="{% if product.image %}{{ product.image.url }}{% endif %}"
+                     alt="{{ product.name }}"
+                     class="h-full w-full object-contain {% if not product.image %}hidden{% endif %}"
+                     data-sheet-hero-img
+                     data-product-image="{% if product.image %}{{ product.image.url }}{% endif %}">
+                <span class="grid h-full w-full place-items-center text-orange-200 {% if product.image %}hidden{% endif %}"
+                      data-sheet-hero-placeholder>
+                    <i data-lucide="shopping-basket" class="h-16 w-16"></i>
+                </span>
+            </div>
+
             {% if variants|length > 1 %}
             <div class="mb-4">
                 <div class="flex flex-wrap gap-2">
                     {% for variant in variants %}
                     <button type="button"
                             hx-get="{% url 'product_options' variant.id %}"
-                            hx-target="#sheet-root" hx-swap="innerHTML"
+                            hx-target="#sheet-variant-panel" hx-select="#sheet-variant-panel" hx-swap="outerHTML"
+                            data-variant-id="{{ variant.id }}"
+                            aria-pressed="{% if variant.id == product.id %}true{% else %}false{% endif %}"
                             class="rounded-xl border-2 px-3 py-2 text-left text-xs font-bold transition-all active:scale-95 {% if variant.id == product.id %}border-brand-600 bg-brand-50 text-brand-700{% else %}border-slate-200 bg-white text-slate-600{% endif %}">
                         <span class="block">{{ variant.variant_label|default:variant.name }}</span>
                         <span class="block text-[10px] font-semibold tabular-nums opacity-70">UGX {{ variant.selling_price|floatformat:"0g" }}</span>
+                        <span class="mt-1 hidden rounded-full bg-white/80 px-1.5 py-0.5 text-[10px] font-extrabold text-brand-700"
+                              data-variant-quantity></span>
                     </button>
                     {% endfor %}
                 </div>
@@ -83,24 +91,26 @@
             {% endif %}
             {% endwith %}
 
-            <form hx-post="{% url 'add_to_cart' product.id %}"
-                  hx-swap="none"
+            <form hx-post="{% url 'add_many_to_cart' %}"
+                  hx-swap="none" hx-disabled-elt="find button"
                   data-add-to-cart
-                  data-name="{{ product.parent_group|default:product.name }}{% if product.variant_label and variants|length > 1 %} {{ product.variant_label }}{% endif %}"
+                  data-product-id="{{ product.id }}"
                   data-ghost-off="{% if config.ghost_stock_enabled %}0{% else %}1{% endif %}"
                   data-stock="{{ product.stock_quantity|floatformat:'-2' }}"
                   data-current-qty="{{ current_qty|default:0 }}"
                   data-price="{{ product.selling_price|floatformat:'0g' }}"
+                  data-store-open="{% if config.is_open %}1{% else %}0{% endif %}"
                   class="mt-2">
+                <input type="hidden" name="items" value="[]">
                 <input type="hidden" name="bulk_option_id" value="">
 
-                <p class="mb-2 text-xs font-bold uppercase tracking-wide text-slate-500">Quantity</p>
+                <p class="mb-2 text-xs font-bold uppercase tracking-wide text-slate-500">Quantity for this variant</p>
                 <div class="mb-4 flex items-center gap-3">
                     <button type="button" data-qty-dec
                             class="grid h-11 w-11 place-items-center rounded-xl bg-slate-100 text-slate-700 active:scale-95">
                         <i data-lucide="minus" class="h-4 w-4"></i>
                     </button>
-                    <input type="number" name="qty" value="1" min="1" inputmode="numeric"
+                    <input type="number" name="qty" value="1" min="0" step="1" inputmode="numeric"
                            class="h-11 w-20 rounded-xl border-2 border-slate-200 text-center text-base font-bold tabular-nums text-slate-800 focus:border-brand-600 focus:outline-none focus:ring-4 focus:ring-brand-500/15">
                     <button type="button" data-qty-inc
                             class="grid h-11 w-11 place-items-center rounded-xl bg-slate-100 text-slate-700 active:scale-95">
@@ -112,7 +122,7 @@
                     <button type="submit"
                             class="flex w-full items-center justify-between gap-3 rounded-2xl bg-brand-600 px-5 py-3.5 text-base font-bold text-white shadow-sm transition hover:bg-brand-700 active:scale-[0.98]">
                         <span class="flex items-center gap-2">
-                            <i data-lucide="shopping-bag" class="h-5 w-5"></i> Add to cart
+                            <i data-lucide="shopping-bag" class="h-5 w-5"></i> Add selected to cart
                         </span>
                         <span class="tabular-nums" data-total-preview>UGX {{ product.selling_price|floatformat:"0g" }}</span>
                     </button>
@@ -135,24 +145,31 @@
 </div>
 
 <script>
-    (function() {
-        const sheet = document.currentScript.parentElement.querySelector('.sheet-panel');
-        if (!sheet) return;
-        const form = sheet.querySelector('form[data-add-to-cart]');
+    function initializeVariantPanel(panel) {
+        const form = panel.querySelector('form[data-add-to-cart]');
         if (!form) return;
         const qtyInput = form.querySelector('input[name="qty"]');
         const totalEl = form.querySelector('[data-total-preview]');
         const bulkInput = form.querySelector('input[name="bulk_option_id"]');
+        const itemsInput = form.querySelector('input[name="items"]');
         const submitBtn = form.querySelector('button[type="submit"]');
+        const inc = form.querySelector('[data-qty-inc]');
+        const dec = form.querySelector('[data-qty-dec]');
+        const productId = String(form.dataset.productId);
+        const drafts = window.ggmVariantDrafts || (window.ggmVariantDrafts = {});
 
         const ghostOff = form.dataset.ghostOff === '1';
         const stockCap = Math.max(0, Math.floor(Number(form.dataset.stock) || 0));
         const cartQty = parseInt(form.dataset.currentQty, 10) || 0;
         const basePrice = Number((form.dataset.price || '').replace(/,/g, '')) || 0;
+        const storeOpen = form.dataset.storeOpen === '1';
 
         let selectedPieces = 1;
         let selectedPrice = basePrice;
-        let maxAddable = ghostOff ? Math.max(0, stockCap - cartQty) : Infinity;
+        let maxAddable = Infinity;
+        const picker = panel.querySelector('[data-bulk-picker]');
+        const heroImg = panel.querySelector('[data-sheet-hero-img]');
+        const heroPlaceholder = panel.querySelector('[data-sheet-hero-placeholder]');
 
         function recomputeCap() {
             if (!ghostOff) {
@@ -163,38 +180,57 @@
             }
         }
 
+        function updateVariantQuantities() {
+            panel.querySelectorAll('[data-variant-id]').forEach((button) => {
+                const indicator = button.querySelector('[data-variant-quantity]');
+                const draft = drafts[button.dataset.variantId];
+                const qty = draft ? Number(draft.qty) || 0 : 0;
+                if (!indicator) return;
+                indicator.textContent = `×${qty}`;
+                indicator.classList.toggle('hidden', qty <= 0);
+            });
+        }
+
         function refreshTotal() {
-            let qty = parseInt(qtyInput.value, 10) || 1;
-            qty = Math.max(1, qty);
+            let qty = parseInt(qtyInput.value, 10);
+            if (!Number.isFinite(qty)) qty = 0;
+            qty = Math.max(0, qty);
             if (maxAddable !== Infinity) qty = Math.min(qty, maxAddable);
             qtyInput.value = qty;
-            if (totalEl) totalEl.textContent = 'UGX ' + (selectedPrice * qty).toLocaleString('en-UG', { maximumFractionDigits: 0 });
-            if (maxAddable === 0) {
-                qtyInput.disabled = true;
-                if (submitBtn) {
-                    submitBtn.disabled = true;
-                    submitBtn.classList.add('opacity-60', 'cursor-not-allowed');
-                }
-            } else {
-                qtyInput.disabled = false;
-                if (submitBtn) {
-                    submitBtn.disabled = false;
-                    submitBtn.classList.remove('opacity-60', 'cursor-not-allowed');
-                }
+            drafts[productId] = {
+                qty: qty,
+                bulkOptionId: bulkInput.value || '',
+                pieces: selectedPieces,
+                price: selectedPrice,
+            };
+            updateVariantQuantities();
+
+            const selectedItems = Object.values(drafts).filter((draft) => Number(draft.qty) > 0);
+            const total = selectedItems.reduce(
+                (sum, draft) => sum + Number(draft.qty) * Number(draft.price),
+                0,
+            );
+            if (totalEl) {
+                totalEl.textContent = 'UGX ' + total.toLocaleString('en-UG', { maximumFractionDigits: 0 });
+            }
+            qtyInput.disabled = ghostOff && maxAddable === 0;
+            if (inc) inc.disabled = ghostOff && maxAddable === 0;
+            if (dec) dec.disabled = ghostOff && maxAddable === 0;
+            if (submitBtn) {
+                submitBtn.disabled = !storeOpen || selectedItems.length === 0;
+                submitBtn.classList.toggle('opacity-60', submitBtn.disabled);
+                submitBtn.classList.toggle('cursor-not-allowed', submitBtn.disabled);
             }
         }
 
         function bumpQty(delta) {
             if (maxAddable === 0) return;
-            const cur = parseInt(qtyInput.value, 10) || 1;
+            const cur = parseInt(qtyInput.value, 10) || 0;
             const next = cur + delta;
             if (maxAddable !== Infinity && delta > 0 && next > maxAddable) return;
-            qtyInput.value = Math.max(1, maxAddable !== Infinity ? Math.min(next, maxAddable) : next);
+            qtyInput.value = Math.max(0, maxAddable !== Infinity ? Math.min(next, maxAddable) : next);
             refreshTotal();
         }
-
-        const inc = form.querySelector('[data-qty-inc]');
-        const dec = form.querySelector('[data-qty-dec]');
 
         inc?.addEventListener('click', () => {
             if (inc.dataset.suppressClick) { delete inc.dataset.suppressClick; return; }
@@ -232,11 +268,6 @@
         holdRepeat(inc, 1);
         holdRepeat(dec, -1);
 
-        // Bulk packaging pills
-        const picker = sheet.querySelector('[data-bulk-picker]');
-        const heroImg = sheet.querySelector('[data-sheet-hero-img]');
-        const heroPlaceholder = sheet.querySelector('[data-sheet-hero-placeholder]');
-
         function showHero(url) {
             if (!heroImg || !heroPlaceholder) return;
             const productImage = heroImg.dataset.productImage || '';
@@ -252,30 +283,73 @@
             }
         }
 
+        function selectBulk(pill) {
+            if (!pill) return;
+            picker.querySelectorAll('.bulk-pill').forEach((option) => {
+                const isSelected = option === pill;
+                option.classList.toggle('border-brand-600', isSelected);
+                option.classList.toggle('bg-brand-50', isSelected);
+                option.classList.toggle('text-brand-700', isSelected);
+                option.classList.toggle('border-slate-200', !isSelected);
+                option.classList.toggle('bg-white', !isSelected);
+                option.classList.toggle('text-slate-600', !isSelected);
+            });
+            bulkInput.value = pill.dataset.bulkId || '';
+            selectedPieces = Math.max(1, parseInt(pill.dataset.bulkPieces, 10) || 1);
+            selectedPrice = Number((pill.dataset.bulkPrice || '').replace(/,/g, '')) || 0;
+            showHero(pill.dataset.bulkImage || '');
+            recomputeCap();
+        }
+
         if (picker) {
             picker.addEventListener('click', (evt) => {
                 const pill = evt.target.closest('.bulk-pill');
                 if (!pill) return;
-                picker.querySelectorAll('.bulk-pill').forEach((p) => {
-                    const isSelected = p === pill;
-                    p.classList.toggle('border-brand-600', isSelected);
-                    p.classList.toggle('bg-brand-50', isSelected);
-                    p.classList.toggle('text-brand-700', isSelected);
-                    p.classList.toggle('border-slate-200', !isSelected);
-                    p.classList.toggle('bg-white', !isSelected);
-                    p.classList.toggle('text-slate-600', !isSelected);
-                });
-                const rawId = pill.dataset.bulkId || '';
-                selectedPieces = Math.max(1, parseInt(pill.dataset.bulkPieces, 10) || 1);
-                selectedPrice = Number((pill.dataset.bulkPrice || '').replace(/,/g, '')) || 0;
-                if (bulkInput) bulkInput.value = rawId;
-                showHero(pill.dataset.bulkImage || '');
-                qtyInput.value = 1;
-                recomputeCap();
+                selectBulk(pill);
                 refreshTotal();
             });
         }
+
+        const savedDraft = drafts[productId];
+        if (savedDraft) {
+            qtyInput.value = savedDraft.qty;
+            if (picker && savedDraft.bulkOptionId) {
+                const savedPill = Array.from(picker.querySelectorAll('.bulk-pill')).find(
+                    (pill) => pill.dataset.bulkId === savedDraft.bulkOptionId,
+                );
+                if (savedPill) selectBulk(savedPill);
+            }
+        }
+
+        form.addEventListener('submit', () => {
+            refreshTotal();
+            const items = Object.entries(drafts)
+                .filter(([, draft]) => Number(draft.qty) > 0)
+                .map(([id, draft]) => {
+                    const item = { product_id: Number(id), qty: Number(draft.qty) };
+                    if (draft.bulkOptionId) item.bulk_option_id = Number(draft.bulkOptionId);
+                    return item;
+                });
+            itemsInput.value = JSON.stringify(items);
+        });
+        form.addEventListener('htmx:afterRequest', (event) => {
+            if (event.detail.successful) window.ggmVariantDrafts = {};
+        });
+
         recomputeCap();
         refreshTotal();
-    })();
+    }
+
+    window.ggmInitializeVariantPanel = initializeVariantPanel;
+    if (!window.ggmVariantPanelListener) {
+        document.addEventListener('htmx:afterSwap', function(event) {
+            if (!event.detail.target || event.detail.target.id !== 'sheet-variant-panel') return;
+            const panel = document.getElementById('sheet-variant-panel');
+            if (panel) window.ggmInitializeVariantPanel(panel);
+        });
+        window.ggmVariantPanelListener = true;
+    }
+
+    const panel = document.getElementById('sheet-variant-panel');
+    if (panel) initializeVariantPanel(panel);
 </script>
