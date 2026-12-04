@@ -3,6 +3,7 @@ from pathlib import Path
 
 import cloudinary.uploader
 from django.conf import settings
+from django.core.files import File
 from django.core.management.base import BaseCommand, CommandError
 from django.db.models import Q
 from tqdm import tqdm
@@ -169,17 +170,25 @@ class Command(BaseCommand):
             ) as progress:
                 for path, code, product in to_upload:
                     try:
-                        result = cloudinary.uploader.upload(
-                            str(path),
-                            folder=None,
-                            public_id=f'ggm-store/products/{code}',
-                            overwrite=True,
-                            invalidate=True,
-                            resource_type='image',
-                            use_filename=False,
-                            unique_filename=False,
-                        )
-                        product.image.name = f"image:{result['public_id']}"
+                        if settings.CLOUDINARY_CONFIGURED:
+                            result = cloudinary.uploader.upload(
+                                str(path),
+                                folder=None,
+                                public_id=f'ggm-store/products/{code}',
+                                overwrite=True,
+                                invalidate=True,
+                                resource_type='image',
+                                use_filename=False,
+                                unique_filename=False,
+                            )
+                            product.image.name = f"image:{result['public_id']}"
+                        else:
+                            with path.open('rb') as image_file:
+                                product.image.save(
+                                    path.name,
+                                    File(image_file),
+                                    save=False,
+                                )
                         product.save(update_fields=['image'])
                         successful_uploads += 1
                     except Exception as error:
