@@ -4,6 +4,7 @@ from datetime import timedelta
 from decimal import Decimal
 
 from django.contrib.auth import get_user_model
+from django.db import connection
 from django.test import TestCase, override_settings
 from django.utils import timezone
 
@@ -267,6 +268,8 @@ class DiscoverTests(TestCase):
         self.assertContains(second_page, 'col-span-full my-6')
         self.assertContains(second_page, 'name="q"')
         self.assertContains(second_page, 'aria-label="Search products"')
+        self.assertContains(second_page, 'hx-get="/search/suggestions/"')
+        self.assertContains(second_page, 'aria-controls="discover-product-search-suggestions-3"')
 
 
 @PLAIN_STATIC
@@ -369,6 +372,58 @@ class HomePageTests(TestCase):
         add_response = self.client.post(f'/cart/add/{zero_stock.pk}/', {'qty': 4})
         self.assertEqual(add_response.status_code, 200)
         self.assertEqual(self.client.session['cart'], {str(zero_stock.pk): 4})
+
+    def test_search_ignores_punctuation_spacing_and_ranks_exact_name_first(self):
+        exact = make_product(name='Old Product Name')
+        exact.name = 'Coca-Cola'
+        exact.save(update_fields=['name'])
+        longer = make_product(name='Coca-Cola Zero')
+
+        response = self.client.get('/?q=cocacola')
+
+        self.assertEqual(
+            [item['product'] for item in response.context['search_results']],
+            [exact, longer],
+        )
+        self.assertEqual(
+            [item['product'] for item in self.client.get('/?q=coca%20cola').context['search_results']],
+            [exact, longer],
+        )
+
+    def test_search_suggestions_endpoint_returns_matching_product_links(self):
+        product = make_product(name='Coca-Cola')
+
+        response = self.client.get('/search/suggestions/?q=cocacola')
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Coca-Cola')
+        self.assertContains(response, f'href="/product/{product.pk}/"')
+        self.assertContains(response, 'See all results for')
+
+    def test_search_suggestions_endpoint_clears_for_empty_query(self):
+        response = self.client.get('/search/suggestions/')
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.content.decode().strip(), '')
+
+    def test_search_falls_back_to_trigram_similarity_for_typos(self):
+        if connection.vendor != 'postgresql':
+            self.skipTest('Trigram fallback is available with PostgreSQL.')
+
+        product = make_product(name='Coca-Cola')
+
+        response = self.client.get('/?q=cocacalo')
+
+        self.assertEqual(
+            [item['product'] for item in response.context['search_results']],
+            [product],
+        )
+
+    def test_storefront_search_fields_request_live_suggestions(self):
+        response = self.client.get('/')
+
+        self.assertContains(response, 'hx-get="/search/suggestions/"', count=2)
+        self.assertContains(response, 'aria-autocomplete="list"', count=2)
 
     def test_discover_and_other_pages_render(self):
         make_many(30)

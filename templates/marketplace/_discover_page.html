@@ -3,7 +3,7 @@
     {% include "marketplace/_product_card.html" with product=item.product is_group=item.is_group parent_name=item.parent_name variant_count=item.variant_count kind_label=item.kind_label min_price=item.min_price image_product=item.image_product cover_override=item.cover_override %}
 {% endfor %}
 {% if discover_search_prompt %}
-<div class="col-span-full my-6 overflow-hidden rounded-3xl border border-slate-800 bg-gradient-to-br from-slate-950 via-slate-900 to-brand-800 p-5 text-white shadow-xl md:my-8 md:p-7">
+<div class="relative z-30 col-span-full my-6 rounded-3xl border border-slate-800 bg-gradient-to-br from-slate-950 via-slate-900 to-brand-800 p-5 text-white shadow-xl md:my-8 md:p-7">
     <div class="grid gap-5 md:grid-cols-2 md:items-center md:gap-8">
         <div class="flex items-start gap-4">
             <span class="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-orange-500 text-white shadow-lg shadow-black/20" aria-hidden="true">
@@ -14,10 +14,20 @@
                 <p class="mt-1.5 text-lg font-extrabold leading-snug sm:text-xl">{{ discover_search_prompt }}</p>
             </div>
         </div>
-        <form method="get" action="{% url 'home' %}" role="search" class="relative flex items-center gap-2">
+        <form method="get" action="{% url 'home' %}" role="search" data-product-search-form class="relative z-50 flex items-center gap-2">
             <i data-lucide="search" class="pointer-events-none absolute left-3.5 h-4 w-4 text-slate-400"></i>
-            <input type="search" name="q" aria-label="Search products" placeholder="Search products..."
+            <input id="discover-product-search-{{ discover_next_page }}" type="search" name="q"
+                   aria-label="Search products" role="combobox" aria-autocomplete="list" aria-expanded="false"
+                   aria-controls="discover-product-search-suggestions-{{ discover_next_page }}" autocomplete="off"
+                   data-product-search-input
+                   hx-get="{% url 'search_suggestions' %}" hx-trigger="input changed delay:250ms"
+                   hx-target="#discover-product-search-suggestions-{{ discover_next_page }}" hx-swap="innerHTML" hx-sync="this:replace"
+                   placeholder="Search products..."
                    class="h-11 min-w-0 flex-1 rounded-xl bg-white pl-10 pr-3 text-sm text-slate-800 shadow-sm placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-orange-300">
+            <div id="discover-product-search-suggestions-{{ discover_next_page }}"
+                 data-for-input="discover-product-search-{{ discover_next_page }}"
+                 class="product-search-suggestions absolute left-0 right-0 top-full z-50 mt-2 hidden max-h-80 overflow-y-auto rounded-2xl border border-slate-200 bg-white p-2 text-slate-900 shadow-xl"
+                 role="listbox" aria-label="Product suggestions" aria-live="polite"></div>
             <button type="submit" class="inline-flex h-11 shrink-0 items-center gap-2 rounded-xl bg-orange-500 px-4 text-sm font-bold text-white transition hover:bg-orange-400 active:scale-95">
                 Search <i data-lucide="arrow-right" class="h-4 w-4" aria-hidden="true"></i>
             </button>

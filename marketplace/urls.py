@@ -4,6 +4,7 @@ from . import family_views, home_views, qr_views, views, category_views
 urlpatterns = [
     path('sw.js', views.service_worker, name='service_worker'),
     path('push/subscribe/', views.save_push_subscription, name='save_push_subscription'),
+    path('search/suggestions/', home_views.search_suggestions, name='search_suggestions'),
     path('', home_views.home, name='home'),
     path('categories/', home_views.all_categories, name='all_categories'),
     path('shelf/<int:shelf_id>/', home_views.shelf_detail, name='shelf_detail'),

@@ -7,6 +7,7 @@ from django.utils.text import slugify
 from django.utils import timezone
 
 from marketplace.storage import CloudinaryMediaStorage
+from marketplace.product_search import normalize_search_text
 
 class ProductGroup(models.Model):
     name = models.CharField(max_length=255, unique=True)
@@ -47,6 +48,7 @@ class Unit(models.Model):
 class Product(models.Model):
     code = models.CharField(max_length=50, unique=True, db_index=True) # e.g., "000001"
     name = models.CharField(max_length=255)
+    search_key = models.CharField(max_length=255, blank=True, editable=False)
     parent_group = models.CharField(
         max_length=255,
         blank=True,
@@ -104,6 +106,14 @@ class Product(models.Model):
     
     def __str__(self):
         return f"{self.code} - {self.name}"
+
+    def save(self, *args, **kwargs):
+        update_fields = kwargs.get('update_fields')
+        if update_fields is None or 'name' in update_fields or self._state.adding:
+            self.search_key = normalize_search_text(self.name)
+            if update_fields is not None:
+                kwargs['update_fields'] = set(update_fields) | {'search_key'}
+        super().save(*args, **kwargs)
 
 
 class ProductBulkOption(models.Model):

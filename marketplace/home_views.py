@@ -1,12 +1,16 @@
 """Home page and the pages around it: shelves, discover grid and all categories."""
 
 from django.contrib.auth.decorators import login_required
-from django.db.models import Count, Q
+from django.contrib.postgres.search import TrigramSimilarity
+from django.db import connection
+from django.db.models import Case, Count, IntegerField, Q, Value, When
 from django.shortcuts import get_object_or_404, render
 from django.utils import timezone
 from django.views.decorators.csrf import ensure_csrf_cookie
+from django.views.decorators.http import require_GET
 
 from .models import Customer, FeaturedCampaign, Product, ProductGroup, Shelf
+from .product_search import normalize_search_text
 from .shelves import (
     DISCOVER_PAGE_SIZE, OVERFETCH, _units_sold, build_items, categories_with_counts, discover_page, family_kind,
     get_config, home_categories, home_shelves, kind_word, loose_products, sellable_products, seed_default_shelves,
@@ -14,6 +18,7 @@ from .shelves import (
 )
 
 SEARCH_LIMIT = 50
+SEARCH_SUGGESTION_LIMIT = 8
 SHELF_PAGE_LIMIT = 120
 MAX_DISCOVER_PAGE = 20
 POPULAR_SEARCHES = ['milk', 'sugar', 'rice', 'eggs', 'bread', 'soap', 'cooking oil']
@@ -42,17 +47,54 @@ DISCOVER_SEARCH_PROMPTS = (
 )
 
 
+def _search_products(query, limit):
+    normalized_query = normalize_search_text(query)
+    matches = (
+        Q(name__icontains=query)
+        | Q(code__icontains=query)
+        | Q(parent_group__icontains=query)
+        | Q(variant_label__icontains=query)
+        | Q(group__name__icontains=query)
+    )
+    rank_conditions = [When(code__iexact=query, then=Value(0))]
+    if normalized_query:
+        matches |= Q(search_key__contains=normalized_query)
+        rank_conditions.extend((
+            When(search_key=normalized_query, then=Value(0)),
+            When(search_key__startswith=normalized_query, then=Value(1)),
+        ))
+
+    products = (
+        loose_products()
+        .filter(matches)
+        .annotate(
+            search_rank=Case(
+                *rank_conditions,
+                default=Value(2),
+                output_field=IntegerField(),
+            )
+        )
+        .order_by('search_rank', 'name')
+    )
+    rows = list(products[:limit])
+
+    if not rows and connection.vendor == 'postgresql' and len(normalized_query) >= 4:
+        rows = list(
+            loose_products()
+            .annotate(similarity=TrigramSimilarity('search_key', normalized_query))
+            .filter(similarity__gte=0.3)
+            .order_by('-similarity', 'name')[:limit]
+        )
+    return rows
+
+
 @ensure_csrf_cookie
 def home(request):
     config = get_config()
     query = request.GET.get('q', '').strip()
 
     if query:
-        rows = list(
-            loose_products()
-            .filter(Q(name__icontains=query) | Q(code__icontains=query))
-            .order_by('name')[:SEARCH_LIMIT]
-        )
+        rows = _search_products(query, SEARCH_LIMIT)
         return render(request, 'marketplace/home.html', {
             'config': config,
             'query': query,
@@ -99,6 +141,17 @@ def home(request):
         'discover_items': discover_items,
         'discover_has_more': has_more,
         'discover_next_page': 2,
+    })
+
+
+@require_GET
+def search_suggestions(request):
+    query = request.GET.get('q', '').strip()
+    rows = _search_products(query, SEARCH_SUGGESTION_LIMIT) if query else []
+    suggestions = build_items(rows, loose_products(), SEARCH_SUGGESTION_LIMIT) if rows else []
+    return render(request, 'marketplace/_search_suggestions.html', {
+        'query': query,
+        'suggestions': suggestions,
     })
 
 
