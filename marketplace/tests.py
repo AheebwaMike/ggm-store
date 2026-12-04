@@ -818,7 +818,8 @@ class ProductDetailTests(TestCase):
             home_response,
             f'href="/product/{self.small_variant.pk}/"',
         )
-        self.assertContains(home_response, '2 sizes')
+        self.assertContains(home_response, '2 sizes available')
+        self.assertContains(home_response, 'bg-brand-700 px-2.5 py-1.5')
         self.assertContains(home_response, 'UGX 5,000')
         self.assertEqual(
             home_response.context['search_results'][0]['variant_count'],
@@ -840,7 +841,7 @@ class ProductDetailTests(TestCase):
             category_response,
             f'href="/product/{self.small_variant.pk}/"',
         )
-        self.assertContains(category_response, '2 sizes')
+        self.assertContains(category_response, '2 sizes available')
         self.assertContains(category_response, 'UGX 5,000')
         self.assertEqual(
             category_response.context['products'][0]['variant_count'],

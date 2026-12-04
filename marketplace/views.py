@@ -43,6 +43,7 @@ from .models import (
     WhatsAppNotificationLog,
 )
 from .dashboard_stats import RANGE_CHOICES, clean_range, delivery_time_stats, outreach_stats, window
+from .shelves import family_kind, kind_label
 
 logger = logging.getLogger(__name__)
 
@@ -93,6 +94,7 @@ def _group_products(queryset):
             'min_price': variants[0].selling_price,
             'max_price': variants[-1].selling_price,
             'variant_count': len(variants),
+            'kind_label': kind_label(family_kind(variants), len(variants)),
             'parent_name': parent_name,
         })
 

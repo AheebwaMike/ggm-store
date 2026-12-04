@@ -83,8 +83,8 @@ def family_kind(variants):
 
 
 def kind_label(kind, count):
-    """'3 sizes', '5 flavours', '4 options'."""
-    return f'{count} {_KIND_PLURALS.get(kind, "options")}'
+    """'3 sizes available', '5 flavours available', '4 options available'."""
+    return f'{count} {_KIND_PLURALS.get(kind, "options")} available'
 
 
 def kind_word(kind):

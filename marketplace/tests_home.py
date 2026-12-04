@@ -114,6 +114,14 @@ class ShelfKindTests(TestCase):
 
 
 class FamilyTests(TestCase):
+    def test_flavour_badge_explains_that_variants_are_available(self):
+        variants = [
+            make_product(name=f'Yoghurt {flavour}', parent='Yoghurt', label=flavour, variant_kind='flavour')
+            for flavour in ('Mango', 'Vanilla', 'Strawberry')
+        ]
+
+        self.assertEqual(family_item(variants, 'Yoghurt')['kind_label'], '3 flavours available')
+
     def test_variants_become_one_card_with_a_from_price(self):
         kg1 = make_product(name='Sugar 1KG', price=5000, parent='Kakira Sugar', label='1KG')
         make_product(name='Sugar 2KG', price=9500, parent='Kakira Sugar', label='2KG', photo=False)
