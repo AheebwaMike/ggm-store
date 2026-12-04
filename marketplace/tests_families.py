@@ -193,7 +193,7 @@ class FamilyScreenTests(TestCase):
 
     def test_the_new_family_shows_as_one_card_with_a_kind_label(self):
         self.accept()
-        self.assertContains(self.client.get('/?q=sugar'), '3 sizes')
+        self.assertContains(self.client.get('/?q=sugar'), '3 sizes available')
 
     def test_labels_can_be_edited_before_grouping(self):
         self.accept(labels=['1 Kg bag', 'Two kilos', '5 Kg sack'], kind='')

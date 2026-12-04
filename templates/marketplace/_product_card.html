@@ -43,7 +43,10 @@ both expose a thumbnail_url property that returns None when there is no image.
         {% if promo %}
             <span class="pointer-events-none absolute left-2 top-2 rounded-full bg-brand-600 px-2 py-0.5 text-[10px] font-bold text-white shadow-sm">Promo</span>
         {% elif is_group %}
-            <span class="pointer-events-none absolute left-2 top-2 rounded-full bg-white/90 px-2 py-0.5 text-[10px] font-bold text-slate-700 shadow-sm">{% if kind_label %}{{ kind_label }}{% else %}{{ variant_count }} options{% endif %}</span>
+            <span class="pointer-events-none absolute left-2 top-2 z-10 inline-flex max-w-[calc(100%-1rem)] items-center gap-1.5 rounded-lg border border-white/80 bg-brand-700 px-2.5 py-1.5 text-[10px] font-extrabold leading-tight text-white shadow-lg ring-1 ring-slate-950/20">
+                <span class="h-1.5 w-1.5 shrink-0 rounded-full bg-amber-300 ring-2 ring-white/30" aria-hidden="true"></span>
+                {% if kind_label %}{{ kind_label }}{% else %}{{ variant_count }} options available{% endif %}
+            </span>
         {% endif %}
 
         {# Action: opens the add sheet for every product — group or single #}
