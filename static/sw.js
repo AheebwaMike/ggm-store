@@ -1,7 +1,7 @@
 // Bump this number on every release that changes cached assets (CSS, JS, icons).
 // The activate step below deletes every cache that doesn't match, so returning
 // users get the new files instead of the old ones.
-const CACHE_NAME = 'ggm-store-v14';
+const CACHE_NAME = 'ggm-store-v15';
 const PRECACHE_URLS = [
   '/',
   '/static/manifest.json',
@@ -32,11 +32,12 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
-  // Never cache or serve these from the cache: they show live, per-customer state.
+  // Never cache or serve these from the cache: they depend on live state or request data.
   // '/cart' also covers /cart/count/ and /cart/bar/.
   const excludedPaths = [
     '/staff',
     '/cart',
+    '/search/suggestions/',
     '/admin',
     '/checkout',
     '/order',

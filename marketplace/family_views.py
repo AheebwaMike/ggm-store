@@ -8,6 +8,7 @@ from django.views.decorators.http import require_POST
 
 from .family_suggestions import suggest_families
 from .models import Family, FamilyDismissal, Product
+from .product_search import normalize_search_text
 
 MAX_SHOWN = 20
 KIND_CHOICES = [('', 'Guess from the labels'), ('size', 'Sizes'), ('flavour', 'Flavours'), ('pack', 'Packs'), ('type', 'Types')]
@@ -181,5 +182,8 @@ def staff_family_undo(request):
             new_name = request.POST.get(f'new_name_{pk}', '')
             if updated and old_name and new_name and old_name != new_name:
                 # only if the name is still the one we set; a later edit by someone else is left alone
-                Product.objects.filter(pk=pk, name=new_name).update(name=old_name)
+                Product.objects.filter(pk=pk, name=new_name).update(
+                    name=old_name,
+                    search_key=normalize_search_text(old_name),
+                )
     return render(request, 'marketplace/_family_undone.html', {'restored': restored, 'family_name': name})

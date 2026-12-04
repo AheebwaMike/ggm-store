@@ -1,0 +1,38 @@
+{% if query %}
+    {% for item in suggestions %}
+    <a href="{% url 'product_detail' item.product.id %}"
+       role="option" aria-selected="false" data-search-option
+       class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-left transition hover:bg-brand-50 focus:bg-brand-50 focus:outline-none">
+        {% if item.image_product.thumbnail_url %}
+            <img src="{{ item.image_product.thumbnail_url }}" alt="" width="44" height="44"
+                 loading="lazy" decoding="async" class="h-11 w-11 shrink-0 rounded-lg bg-slate-100 object-cover">
+        {% else %}
+            <span class="grid h-11 w-11 shrink-0 place-items-center rounded-lg bg-brand-50 text-brand-500" aria-hidden="true">
+                <i data-lucide="shopping-basket" class="h-5 w-5"></i>
+            </span>
+        {% endif %}
+        <span class="min-w-0 flex-1">
+            <span class="block truncate text-sm font-bold text-slate-800">{{ item.parent_name|default:item.product.name }}</span>
+            <span class="mt-0.5 block truncate text-xs text-slate-500">
+                {% if item.is_group %}{{ item.kind_label|default:"Options available" }}
+                {% elif item.product.variant_label %}{{ item.product.variant_label }}
+                {% else %}{{ item.product.code }}{% endif %}
+            </span>
+        </span>
+        <span class="shrink-0 text-xs font-extrabold tabular-nums text-brand-700">
+            UGX {% if item.is_group %}{{ item.min_price|floatformat:"0g" }}{% else %}{{ item.product.selling_price|floatformat:"0g" }}{% endif %}
+        </span>
+    </a>
+    {% empty %}
+    <div role="option" aria-disabled="true" class="px-3 py-3 text-sm text-slate-500">
+        No matching products. Try another spelling.
+    </div>
+    {% endfor %}
+    {% if suggestions %}
+    <a href="{% url 'home' %}?q={{ query|urlencode }}"
+       role="option" aria-selected="false" data-search-option
+       class="block rounded-xl px-3 py-2.5 text-center text-sm font-bold text-brand-700 transition hover:bg-brand-50 focus:bg-brand-50 focus:outline-none">
+        See all results for “{{ query }}”
+    </a>
+    {% endif %}
+{% endif %}
