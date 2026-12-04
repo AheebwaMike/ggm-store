@@ -11,7 +11,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <!-- Tailwind: compiled during deployment (scripts/build_css.sh); design tokens live in tailwind.config.js -->
-    <link rel="stylesheet" href="{% static 'css/tailwind.css' %}?v=13">
+    <link rel="stylesheet" href="{% static 'css/tailwind.css' %}?v=14">
 
     <!-- HTMX -->
     <script src="{% static 'vendor/htmx-1.9.12.min.js' %}"></script>
@@ -71,6 +71,11 @@
                 <a href="{% url 'all_categories' %}"
                    class="inline-flex h-9 shrink-0 items-center gap-1 rounded-xl px-2 text-xs font-bold transition lg:h-11 lg:gap-2 lg:px-4 lg:text-sm {% if current_url == 'all_categories' or current_url == 'product_list' %}bg-white text-brand-700 shadow-sm{% else %}text-slate-600 hover:bg-white hover:text-brand-700{% endif %}">
                     <i data-lucide="layout-grid" class="h-3.5 w-3.5 lg:h-4 lg:w-4" aria-hidden="true"></i> All categories
+                </a>
+                <a href="{% url 'customer_orders' %}"
+                   {% if current_url == 'customer_orders' or current_url == 'customer_order_detail' or current_url == 'order_success' %}aria-current="page"{% endif %}
+                   class="inline-flex h-9 shrink-0 items-center gap-1 rounded-xl px-2 text-xs font-bold transition lg:h-11 lg:gap-2 lg:px-4 lg:text-sm {% if current_url == 'customer_orders' or current_url == 'customer_order_detail' or current_url == 'order_success' %}bg-white text-brand-700 shadow-sm{% else %}text-slate-600 hover:bg-white hover:text-brand-700{% endif %}">
+                    <i data-lucide="receipt" class="h-3.5 w-3.5 lg:h-4 lg:w-4" aria-hidden="true"></i> Orders
                 </a>
                 {% endwith %}
                 <button type="button" disabled title="Coming soon"

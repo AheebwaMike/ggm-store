@@ -391,6 +391,8 @@ class Customer(models.Model):
     name = models.CharField(max_length=255, blank=True)
     apartment = models.ForeignKey(Apartment, on_delete=models.SET_NULL, null=True, blank=True)
     unit_number = models.CharField(max_length=50, blank=True) # e.g., "Apt 4"
+    has_used_buy_again = models.BooleanField(default=False)
+    buy_again_reminder_dismissed = models.BooleanField(default=False)
     
     def __str__(self):
         return f"{self.name} ({self.phone_number})"

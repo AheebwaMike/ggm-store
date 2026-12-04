@@ -295,6 +295,7 @@ class HomePageTests(TestCase):
         self.assertLess(html.index('id="cart-count-desktop"'), html.index('placeholder="Search milk, sugar, soap…'))
         self.assertContains(response, 'aria-label="Shop navigation"')
         self.assertContains(response, 'flex shrink-0 items-center gap-0 rounded-2xl')
+        self.assertContains(response, 'href="/my-orders/"')
         self.assertContains(response, 'aria-label="Request Product, coming soon"')
         self.assertContains(response, 'NEW')
         self.assertContains(response, 'Everyday essentials,')

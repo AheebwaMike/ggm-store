@@ -259,6 +259,15 @@ def add_many_to_cart(request):
         items = json.loads(raw)
     except (json.JSONDecodeError, TypeError, ValueError):
         return HttpResponse('Invalid items payload', status=400)
+    return _add_cart_items(request, items, config=config)
+
+
+def _add_cart_items(request, items, success_message=None, config=None):
+    """Validate a batch before merging it into the session cart."""
+    config = config or _get_store_config()
+    if not config.is_open:
+        return HttpResponseForbidden("Store is closed")
+
     if not isinstance(items, list) or not items:
         return HttpResponse('No items', status=400)
 
@@ -331,7 +340,9 @@ def add_many_to_cart(request):
     response['HX-Trigger'] = json.dumps({
         'cartUpdated': '',
         'ggmToast': {
-            'message': f'Added {total_added} item{"s" if total_added != 1 else ""} to cart',
+            'message': success_message or (
+                f'Added {total_added} item{"s" if total_added != 1 else ""} to cart'
+            ),
         },
     })
     return response
@@ -1005,12 +1016,123 @@ def customer_orders(request):
         .prefetch_related('items__product')
     )
     active_statuses = ('new', 'confirmed', 'packed')
+    past_orders = [order for order in orders if order.status not in active_statuses]
+    show_buy_again_reminder = (
+        any(order.items.all() for order in past_orders)
+        and not customer.has_used_buy_again
+        and not customer.buy_again_reminder_dismissed
+        and not request.session.get('buy_again_reminder_seen')
+    )
+    if show_buy_again_reminder:
+        request.session['buy_again_reminder_seen'] = True
+
     return render(request, 'marketplace/customer_orders.html', {
         'customer': customer,
         'orders': orders,
         'active_orders': [order for order in orders if order.status in active_statuses],
-        'past_orders': [order for order in orders if order.status not in active_statuses],
+        'past_orders': past_orders,
+        'show_buy_again_reminder': show_buy_again_reminder,
     })
+
+
+@require_POST
+def dismiss_buy_again_reminder(request):
+    customer_id = request.session.get('customer_id')
+    if not customer_id:
+        return redirect('home')
+
+    try:
+        customer = Customer.objects.get(pk=customer_id)
+    except (Customer.DoesNotExist, ValueError, TypeError):
+        request.session.pop('customer_id', None)
+        return redirect('home')
+
+    Customer.objects.filter(pk=customer.pk).update(
+        buy_again_reminder_dismissed=True,
+    )
+    return redirect('customer_orders')
+
+
+@require_POST
+def buy_again(request, order_id):
+    customer_id = request.session.get('customer_id')
+    if not customer_id:
+        return HttpResponseForbidden('Customer session required')
+
+    try:
+        customer = Customer.objects.get(pk=customer_id)
+    except (Customer.DoesNotExist, ValueError, TypeError):
+        request.session.pop('customer_id', None)
+        return HttpResponseForbidden('Customer session expired')
+
+    order = get_object_or_404(
+        Order.objects.prefetch_related('items__product', 'items__bulk_option'),
+        pk=order_id,
+        customer=customer,
+    )
+    if order.status in ('new', 'confirmed', 'packed'):
+        return HttpResponse('Only past orders can be reordered', status=409)
+
+    order_items = list(order.items.all())
+    if not order_items:
+        return HttpResponse('This order has no items to reorder', status=409)
+
+    Customer.objects.filter(pk=customer.pk).update(has_used_buy_again=True)
+    items = []
+    for order_item in order_items:
+        product = order_item.product
+        if not product:
+            return HttpResponse(
+                'A product from this order is no longer available',
+                status=409,
+            )
+        if not product.is_active or product.manually_disabled:
+            return HttpResponse(
+                f'{product.parent_group or product.name} is unavailable',
+                status=409,
+            )
+
+        quantity = order_item.quantity
+        if quantity <= 0 or quantity != quantity.to_integral_value():
+            return HttpResponse(
+                f'{product.parent_group or product.name} has a quantity that cannot be reordered',
+                status=409,
+            )
+
+        bulk_option = order_item.bulk_option
+        if order_item.bulk_label and (
+            not bulk_option or not bulk_option.is_active
+        ):
+            return HttpResponse(
+                f'{order_item.bulk_label} packaging for '
+                f'{product.parent_group or product.name} is unavailable',
+                status=409,
+            )
+
+        entry = {
+            'product_id': product.pk,
+            'qty': int(quantity),
+        }
+        if bulk_option:
+            entry['bulk_option_id'] = bulk_option.pk
+        items.append(entry)
+
+    response = _add_cart_items(
+        request,
+        items,
+        success_message=f'Added items from Order #{order.pk} to your cart',
+    )
+    if request.headers.get('HX-Request') == 'true':
+        return response
+
+    if response.status_code == 200:
+        messages.success(
+            request,
+            f'Added items from Order #{order.pk} to your cart',
+        )
+    else:
+        messages.error(request, response.content.decode('utf-8'))
+    return redirect('customer_orders')
 
 
 def customer_order_detail(request, order_id):

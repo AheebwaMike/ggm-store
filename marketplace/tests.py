@@ -8,7 +8,7 @@ from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
 from django.core.management import call_command, CommandError
-from django.test import TestCase
+from django.test import Client, TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 from openpyxl import Workbook
@@ -2074,4 +2074,214 @@ class AddManyToCartTests(TestCase):
                 'cartUpdated': '',
                 'ggmToast': {'message': 'Added 2 items to cart'},
             },
+        )
+
+
+@override_settings(STORAGES={
+    'default': {'BACKEND': 'django.core.files.storage.FileSystemStorage'},
+    'staticfiles': {'BACKEND': 'django.contrib.staticfiles.storage.StaticFilesStorage'},
+})
+class BuyAgainTests(TestCase):
+    def setUp(self):
+        self.config = StoreConfig.objects.get_or_create(pk=1)[0]
+        self.config.is_open = True
+        self.config.ghost_stock_enabled = True
+        self.config.save()
+        self.customer = Customer.objects.create(
+            phone_number='0700000500',
+            name='Buy Again Customer',
+        )
+        self.product = Product.objects.create(
+            code='REORDER001',
+            name='Reorder Product',
+            selling_price=Decimal('1200.00'),
+            stock_quantity=Decimal('20.00'),
+            is_active=True,
+        )
+        self.carton = ProductBulkOption.objects.create(
+            product=self.product,
+            label='Carton of 6',
+            pieces_per_pack=6,
+            price=Decimal('6000.00'),
+            is_active=True,
+        )
+        self.order = Order.objects.create(
+            customer=self.customer,
+            status='delivered',
+            total_amount=Decimal('7200.00'),
+        )
+        OrderItem.objects.create(
+            order=self.order,
+            product=self.product,
+            quantity=Decimal('2.00'),
+            price_at_time_of_order=Decimal('1200.00'),
+        )
+        OrderItem.objects.create(
+            order=self.order,
+            product=self.product,
+            bulk_option=self.carton,
+            bulk_label=self.carton.label,
+            pieces_per_pack=self.carton.pieces_per_pack,
+            quantity=Decimal('1.00'),
+            price_at_time_of_order=self.carton.price,
+        )
+        session = self.client.session
+        session['customer_id'] = self.customer.pk
+        session.save()
+
+    def post_buy_again(self, order_id):
+        return self.client.post(
+            reverse('buy_again', args=[order_id]),
+            HTTP_HX_REQUEST='true',
+        )
+
+    def test_buy_again_merges_order_quantities_and_bulk_options_into_cart(self):
+        session = self.client.session
+        session['cart'] = {
+            str(self.product.pk): 3,
+            f'{self.product.pk}:{self.carton.pk}': 2,
+        }
+        session.save()
+
+        response = self.post_buy_again(self.order.pk)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            self.client.session['cart'],
+            {
+                str(self.product.pk): 5,
+                f'{self.product.pk}:{self.carton.pk}': 3,
+            },
+        )
+        self.customer.refresh_from_db()
+        self.assertTrue(self.customer.has_used_buy_again)
+        self.assertEqual(
+            json.loads(response['HX-Trigger'])['ggmToast']['message'],
+            f'Added items from Order #{self.order.pk} to your cart',
+        )
+        self.assertNotContains(
+            self.client.get(reverse('customer_orders')),
+            'Reorder in one tap',
+        )
+
+    def test_buy_again_is_only_shown_on_past_order_cards(self):
+        Order.objects.create(
+            customer=self.customer,
+            status='confirmed',
+            total_amount=Decimal('100.00'),
+        )
+
+        response = self.client.get(reverse('customer_orders'))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            response.content.decode().count(
+                f'action="{reverse("buy_again", args=[self.order.pk])}"',
+            ),
+            1,
+        )
+        self.assertContains(response, 'Reorder in one tap')
+        self.assertContains(response, 'Buy again')
+        self.assertContains(response, 'Track this order')
+
+    def test_reminder_can_be_permanently_dismissed(self):
+        first_response = self.client.get(reverse('customer_orders'))
+        self.assertContains(first_response, 'Do not remind me again')
+
+        response = self.client.post(reverse('dismiss_buy_again_reminder'))
+
+        self.assertRedirects(
+            response,
+            reverse('customer_orders'),
+            fetch_redirect_response=False,
+        )
+        self.customer.refresh_from_db()
+        self.assertTrue(self.customer.buy_again_reminder_dismissed)
+        new_client = Client()
+        new_session = new_client.session
+        new_session['customer_id'] = self.customer.pk
+        new_session.save()
+        self.assertNotContains(
+            new_client.get(reverse('customer_orders')),
+            'Reorder in one tap',
+        )
+
+    def test_cannot_reorder_another_customers_order_or_an_active_order(self):
+        another_customer = Customer.objects.create(phone_number='0700000501')
+        another_order = Order.objects.create(
+            customer=another_customer,
+            status='delivered',
+            total_amount=Decimal('100.00'),
+        )
+        active_order = Order.objects.create(
+            customer=self.customer,
+            status='confirmed',
+            total_amount=Decimal('100.00'),
+        )
+
+        other_response = self.post_buy_again(another_order.pk)
+        active_response = self.post_buy_again(active_order.pk)
+
+        self.assertEqual(other_response.status_code, 404)
+        self.assertEqual(active_response.status_code, 409)
+        self.assertEqual(self.client.session.get('cart', {}), {})
+        self.customer.refresh_from_db()
+        self.assertFalse(self.customer.has_used_buy_again)
+
+    def test_unavailable_item_leaves_existing_cart_unchanged(self):
+        unavailable = Product.objects.create(
+            code='REORDER002',
+            name='Unavailable Product',
+            selling_price=Decimal('500.00'),
+            is_active=False,
+        )
+        OrderItem.objects.create(
+            order=self.order,
+            product=unavailable,
+            quantity=Decimal('1.00'),
+            price_at_time_of_order=Decimal('500.00'),
+        )
+        session = self.client.session
+        session['cart'] = {str(self.product.pk): 4}
+        session.save()
+
+        response = self.post_buy_again(self.order.pk)
+
+        self.assertEqual(response.status_code, 409)
+        self.assertEqual(self.client.session['cart'], {str(self.product.pk): 4})
+        self.customer.refresh_from_db()
+        self.assertTrue(self.customer.has_used_buy_again)
+
+    def test_stock_validation_rejects_reorder_without_partial_cart_changes(self):
+        self.config.ghost_stock_enabled = False
+        self.config.save()
+        self.product.stock_quantity = Decimal('3.00')
+        self.product.save()
+        session = self.client.session
+        session['cart'] = {str(self.product.pk): 1}
+        session.save()
+
+        response = self.post_buy_again(self.order.pk)
+
+        self.assertEqual(response.status_code, 409)
+        self.assertEqual(self.client.session['cart'], {str(self.product.pk): 1})
+
+    def test_regular_post_redirects_back_to_orders_with_feedback(self):
+        response = self.client.post(reverse('buy_again', args=[self.order.pk]))
+
+        self.assertRedirects(
+            response,
+            reverse('customer_orders'),
+            fetch_redirect_response=False,
+        )
+        self.assertEqual(
+            self.client.session['cart'],
+            {
+                str(self.product.pk): 2,
+                f'{self.product.pk}:{self.carton.pk}': 1,
+            },
+        )
+        self.assertContains(
+            self.client.get(reverse('customer_orders')),
+            f'Added items from Order #{self.order.pk} to your cart',
         )
