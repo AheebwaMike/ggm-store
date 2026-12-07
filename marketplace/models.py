@@ -46,7 +46,13 @@ class Unit(models.Model):
         return self.name
 
 class Product(models.Model):
-    code = models.CharField(max_length=50, unique=True, db_index=True) # e.g., "000001"
+    code = models.CharField(
+        max_length=50,
+        unique=True,
+        db_index=True,
+        blank=True,
+        help_text="Leave blank to generate the next product code automatically.",
+    ) # e.g., "000001"
     name = models.CharField(max_length=255)
     search_key = models.CharField(max_length=255, blank=True, editable=False)
     parent_group = models.CharField(
