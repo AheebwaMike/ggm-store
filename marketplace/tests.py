@@ -6,9 +6,11 @@ from decimal import Decimal
 from io import StringIO
 from unittest.mock import patch
 
+from django.contrib import admin
 from django.contrib.auth import get_user_model
+from django.contrib.auth.models import AnonymousUser
 from django.core.management import call_command, CommandError
-from django.test import Client, TestCase, override_settings
+from django.test import Client, RequestFactory, TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 from openpyxl import Workbook
@@ -16,6 +18,7 @@ from requests import Response
 from pywebpush import WebPushException
 from django.core.files.uploadedfile import SimpleUploadedFile
 
+from .admin import ProductAdmin
 from .models import (
     Apartment,
     Customer,
@@ -28,6 +31,47 @@ from .models import (
     StoreConfig,
     WhatsAppNotificationLog,
 )
+
+
+class ProductAdminCodeTests(TestCase):
+    def setUp(self):
+        self.product_admin = ProductAdmin(Product, admin.site)
+
+    def test_blank_code_uses_next_numeric_code_and_keeps_padding(self):
+        Product.objects.create(code='000014', name='Existing')
+        Product.objects.create(code='A999', name='Non-numeric')
+        product = Product(name='New product')
+
+        self.product_admin.save_model(None, product, None, change=False)
+
+        self.assertEqual(product.code, '000015')
+
+    def test_blank_code_starts_at_one_when_no_numeric_codes_exist(self):
+        Product.objects.create(code='SKU-A', name='Existing')
+        product = Product(name='New product')
+
+        self.product_admin.save_model(None, product, None, change=False)
+
+        self.assertEqual(product.code, '000001')
+
+    def test_code_is_optional_on_the_add_form(self):
+        request = RequestFactory().get('/admin/')
+        request.user = AnonymousUser()
+        form = self.product_admin.get_form(request)()
+
+        self.assertFalse(form.fields['code'].required)
+
+    def test_manual_code_is_preserved(self):
+        product = Product(code='CUSTOM-42', name='New product')
+
+        self.product_admin.save_model(None, product, None, change=False)
+
+        self.assertEqual(product.code, 'CUSTOM-42')
+
+    def test_code_becomes_read_only_after_creation(self):
+        product = Product(code='000001', name='Existing')
+
+        self.assertIn('code', self.product_admin.get_readonly_fields(None, product))
 
 
 class OwnerDashboardTests(TestCase):

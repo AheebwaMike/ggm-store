@@ -1,5 +1,6 @@
 # marketplace/admin.py
 from django.contrib import admin
+from django.db import transaction
 from django.db.models import Q
 from django.urls import reverse
 from django.utils.html import format_html
@@ -81,6 +82,33 @@ class ProductAdmin(admin.ModelAdmin):
     search_fields = ('code', 'name', 'parent_group')
     readonly_fields = ('image_preview',)
     inlines = [ProductBulkOptionInline]
+
+    def get_readonly_fields(self, request, obj=None):
+        fields = list(super().get_readonly_fields(request, obj))
+        if obj:
+            fields.append('code')
+        return fields
+
+    def save_model(self, request, obj, form, change):
+        if change:
+            return super().save_model(request, obj, form, change)
+
+        with transaction.atomic():
+            StoreConfig.objects.get_or_create(pk=1)
+            StoreConfig.objects.select_for_update().get(pk=1)
+
+            if not obj.code:
+                numeric_codes = Product.objects.filter(
+                    code__regex=r'^[0-9]+$',
+                ).values_list('code', flat=True)
+                largest_code = 0
+                code_width = 6
+                for code in numeric_codes:
+                    largest_code = max(largest_code, int(code))
+                    code_width = max(code_width, len(code))
+
+                obj.code = f'{largest_code + 1:0{code_width}d}'
+            super().save_model(request, obj, form, change)
 
     def image_preview(self, obj):
         if obj.image:
