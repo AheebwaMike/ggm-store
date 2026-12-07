@@ -160,6 +160,11 @@ templates/
 | `staff_toggle_stock` — `/staff/stock/<product_id>/toggle/` | `_staff_product_row.html` | Replaces the corresponding stock row after toggling visibility/availability. |
 | `product_variant_partial` — `/product/<product_id>/variant/` | `_product_variant_detail.html` | Refreshes price, stock state, description, and add-to-cart control for the selected product variant. |
 | `log_whatsapp_notification` — `/staff/order/<order_id>/log-wa/<status_sent>/` | Empty `204` response on success | Hidden HTMX element logs a staff click on the WhatsApp notification link; it does not render UI. |
+| `product_request` — `/product-request/` | Full page | Accepts a product name, optional details, and optional image; requests from no-result searches retain the submitted search phrase. |
+| `staff_product_demand` — `/staff/product-demand/` | Full staff page | Reviews aggregated unmatched searches and customer product requests; staff can update request statuses. |
+| `staff_update_product_request` — `/staff/product-demand/requests/<request_id>/status/` | Redirect to the requests tab | Staff-only POST that updates a request status. |
+
+Submitted searches that return no products are aggregated by normalized phrase in `SearchDemand`. Autocomplete requests and customer identifiers are not recorded. Explicit submissions are stored separately as `ProductRequest` records, with optional image uploads limited to 5 MB.
 
 ### Triggers and DOM contracts to preserve
 
