@@ -8,7 +8,7 @@ from django.db import connection
 from django.test import TestCase, override_settings
 from django.utils import timezone
 
-from .models import Customer, Family, Order, OrderItem, Product, ProductGroup, Shelf, ShelfItem, StoreConfig
+from .models import Customer, Family, Order, OrderItem, Product, ProductGroup, ProductRequest, SearchDemand, Shelf, ShelfItem, StoreConfig
 from .shelves import (
     MIN_SHELF_ITEMS, build_items, categories_with_counts, discover_page, family_item, get_config, home_categories,
     home_shelves, interleave_by_group, sellable_products, seed_default_shelves, shelf_items,
@@ -296,8 +296,8 @@ class HomePageTests(TestCase):
         self.assertContains(response, 'aria-label="Shop navigation"')
         self.assertContains(response, 'flex shrink-0 items-center gap-0 rounded-2xl')
         self.assertContains(response, 'href="/my-orders/"')
-        self.assertContains(response, 'aria-label="Request Product, coming soon"')
-        self.assertContains(response, 'NEW')
+        self.assertContains(response, 'href="/product-request/"')
+        self.assertContains(response, 'Request Product')
         self.assertContains(response, 'Everyday essentials,')
         self.assertContains(response, 'hidden overflow-hidden rounded-[2rem]')
         self.assertContains(response, 'max-w-[1800px]')
@@ -419,6 +419,51 @@ class HomePageTests(TestCase):
             [item['product'] for item in response.context['search_results']],
             [product],
         )
+
+    def test_only_submitted_unmatched_searches_are_aggregated(self):
+        self.client.get('/?q=dragon fruit')
+        self.client.get('/?q=Dragon-Fruit')
+        self.client.get('/?q=x')
+        self.client.get('/search/suggestions/?q=not-in-stock')
+
+        self.assertEqual(SearchDemand.objects.count(), 1)
+        demand = SearchDemand.objects.get()
+        self.assertEqual(demand.query, 'dragon fruit')
+        self.assertEqual(demand.normalized_query, 'dragonfruit')
+        self.assertEqual(demand.search_count, 2)
+
+    def test_unmatched_search_offers_prefilled_product_request(self):
+        response = self.client.get('/?q=Ginger%20Tea')
+
+        self.assertContains(response, 'Request this product')
+        self.assertContains(response, 'href="/product-request/?q=')
+
+        form_response = self.client.get('/product-request/', {'q': 'Ginger Tea'})
+        self.assertEqual(form_response.context['form'].initial['name'], 'Ginger Tea')
+
+    def test_product_request_can_be_submitted_without_personal_details(self):
+        response = self.client.post('/product-request/', {
+            'name': 'Ginger Tea',
+            'description': 'Unsweetened, 20 tea bags',
+            'source_query': 'ginger tea',
+        })
+
+        self.assertEqual(response.status_code, 302)
+        request_item = ProductRequest.objects.get()
+        self.assertEqual(request_item.name, 'Ginger Tea')
+        self.assertEqual(request_item.description, 'Unsweetened, 20 tea bags')
+        self.assertEqual(request_item.source_query, 'ginger tea')
+        self.assertEqual(request_item.status, ProductRequest.NEW)
+
+    def test_product_request_requires_a_name(self):
+        response = self.client.post('/product-request/', {
+            'name': '',
+            'source_query': 'ginger tea',
+        })
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.context['form'].errors['name'])
+        self.assertFalse(ProductRequest.objects.exists())
 
     def test_storefront_search_fields_request_live_suggestions(self):
         response = self.client.get('/')

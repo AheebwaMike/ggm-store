@@ -21,10 +21,12 @@ from django.shortcuts import render, get_object_or_404, redirect
 from django.conf import settings
 from django.http import FileResponse, Http404, HttpResponse
 from django.contrib import messages
+from django.urls import reverse
 from django.contrib.auth.decorators import login_required
 from django.contrib.admin.views.decorators import staff_member_required
 from django.db import transaction
 from django.db.models import Count, F, Q, Sum
+from django.core.paginator import Paginator
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 from django.views.decorators.csrf import ensure_csrf_cookie
@@ -37,11 +39,14 @@ from .models import (
     OrderItem,
     Product,
     ProductBulkOption,
+    ProductRequest,
     ProductGroup,
     PushSubscription,
+    SearchDemand,
     StoreConfig,
     WhatsAppNotificationLog,
 )
+from .forms import ProductRequestForm
 from .dashboard_stats import RANGE_CHOICES, clean_range, delivery_time_stats, outreach_stats, window
 from .shelves import family_kind, kind_label
 
@@ -1162,6 +1167,75 @@ def customer_order_detail(request, order_id):
         'config': _get_store_config(),
         'whatsapp_message': f'Hi GGM Store, I need help with order #{order.id}',
     })
+
+
+def product_request(request):
+    source_query = request.GET.get('q', '').strip()[:255]
+    if request.method == 'POST':
+        source_query = request.POST.get('source_query', '').strip()[:255]
+        form = ProductRequestForm(request.POST, request.FILES)
+        if form.is_valid():
+            product_request_item = form.save(commit=False)
+            product_request_item.source_query = source_query
+            product_request_item.save()
+            messages.success(request, 'Thanks — your product request has been sent to our team.')
+            return redirect('product_request')
+    else:
+        form = ProductRequestForm(initial={'name': source_query})
+
+    return render(request, 'marketplace/product_request.html', {
+        'form': form,
+        'source_query': source_query,
+    })
+
+
+@staff_member_required
+def staff_product_demand(request):
+    query = request.GET.get('q', '').strip()[:255]
+    tab = request.GET.get('tab', 'searches')
+    if tab not in ('searches', 'requests'):
+        tab = 'searches'
+
+    searches = SearchDemand.objects.all()
+    product_requests = ProductRequest.objects.all()
+    if query:
+        searches = searches.filter(query__icontains=query)
+        product_requests = product_requests.filter(
+            Q(name__icontains=query) | Q(description__icontains=query)
+        )
+
+    status_filter = request.GET.get('status', '')
+    valid_statuses = {value for value, _label in ProductRequest.STATUS_CHOICES}
+    if status_filter in valid_statuses:
+        product_requests = product_requests.filter(status=status_filter)
+    else:
+        status_filter = ''
+
+    search_page = Paginator(searches, 25).get_page(request.GET.get('search_page'))
+    requests_page = Paginator(product_requests, 25).get_page(request.GET.get('requests_page'))
+    return render(request, 'marketplace/staff_product_demand.html', {
+        'active_tab': tab,
+        'query': query,
+        'status_filter': status_filter,
+        'status_choices': ProductRequest.STATUS_CHOICES,
+        'search_page': search_page,
+        'requests_page': requests_page,
+    })
+
+
+@staff_member_required
+@require_POST
+def staff_update_product_request(request, request_id):
+    product_request_item = get_object_or_404(ProductRequest, pk=request_id)
+    status = request.POST.get('status', '')
+    valid_statuses = {value for value, _label in ProductRequest.STATUS_CHOICES}
+    if status not in valid_statuses:
+        messages.error(request, 'Choose a valid request status.')
+    else:
+        product_request_item.status = status
+        product_request_item.save(update_fields=['status', 'updated_at'])
+        messages.success(request, 'Product request status updated.')
+    return redirect(f'{reverse("staff_product_demand")}?tab=requests')
 
 
 @login_required

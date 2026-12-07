@@ -78,14 +78,10 @@
                     <i data-lucide="receipt" class="h-3.5 w-3.5 lg:h-4 lg:w-4" aria-hidden="true"></i> Orders
                 </a>
                 {% endwith %}
-                <button type="button" disabled title="Coming soon"
-                        aria-label="Request Product, coming soon"
-                        class="relative inline-flex h-9 shrink-0 cursor-not-allowed items-center gap-1 rounded-xl bg-orange-50 px-2 text-xs font-bold text-brand-700 lg:h-11 lg:gap-2 lg:px-4 lg:text-sm">
+                <a href="{% url 'product_request' %}"
+                   class="inline-flex h-9 shrink-0 items-center gap-1 rounded-xl bg-orange-50 px-2 text-xs font-bold text-brand-700 transition hover:bg-orange-100 lg:h-11 lg:gap-2 lg:px-4 lg:text-sm">
                     <i data-lucide="package-search" class="h-3.5 w-3.5 lg:h-4 lg:w-4" aria-hidden="true"></i> Request Product
-                    <span class="absolute -right-3 -top-2 inline-flex rotate-6 items-center gap-1 rounded-full bg-orange-500 px-2 py-1 text-[9px] font-extrabold uppercase tracking-wide text-white shadow-sm ring-2 ring-white">
-                        <i data-lucide="star" class="h-3 w-3 fill-current" aria-hidden="true"></i> NEW
-                    </span>
-                </button>
+                </a>
             </nav>
 
             <div class="flex shrink-0 items-center gap-2 lg:gap-6">

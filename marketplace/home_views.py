@@ -3,13 +3,13 @@
 from django.contrib.auth.decorators import login_required
 from django.contrib.postgres.search import TrigramSimilarity
 from django.db import connection
-from django.db.models import Case, Count, IntegerField, Q, Value, When
+from django.db.models import Case, Count, F, IntegerField, Q, Value, When
 from django.shortcuts import get_object_or_404, render
 from django.utils import timezone
 from django.views.decorators.csrf import ensure_csrf_cookie
 from django.views.decorators.http import require_GET
 
-from .models import Customer, FeaturedCampaign, Product, ProductGroup, Shelf
+from .models import Customer, FeaturedCampaign, Product, ProductGroup, SearchDemand, Shelf
 from .product_search import normalize_search_text
 from .shelves import (
     DISCOVER_PAGE_SIZE, OVERFETCH, _units_sold, build_items, categories_with_counts, discover_page, family_kind,
@@ -45,6 +45,27 @@ DISCOVER_SEARCH_PROMPTS = (
     'Find more essentials for your home...',
     'Searching for an item? We can help...',
 )
+
+
+def _record_unmatched_search(query):
+    normalized_query = normalize_search_text(query)[:255]
+    if len(normalized_query) < 2:
+        return
+
+    now = timezone.now()
+    demand, created = SearchDemand.objects.get_or_create(
+        normalized_query=normalized_query,
+        defaults={
+            'query': query[:255],
+            'first_searched_at': now,
+            'last_searched_at': now,
+        },
+    )
+    if not created:
+        SearchDemand.objects.filter(pk=demand.pk).update(
+            search_count=F('search_count') + 1,
+            last_searched_at=now,
+        )
 
 
 def _search_products(query, limit):
@@ -95,6 +116,8 @@ def home(request):
 
     if query:
         rows = _search_products(query, SEARCH_LIMIT)
+        if not rows:
+            _record_unmatched_search(query)
         return render(request, 'marketplace/home.html', {
             'config': config,
             'query': query,

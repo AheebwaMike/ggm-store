@@ -122,6 +122,54 @@ class Product(models.Model):
         super().save(*args, **kwargs)
 
 
+class SearchDemand(models.Model):
+    query = models.CharField(max_length=255)
+    normalized_query = models.CharField(max_length=255, unique=True)
+    search_count = models.PositiveIntegerField(default=1)
+    first_searched_at = models.DateTimeField(default=timezone.now)
+    last_searched_at = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        ordering = ['-search_count', '-last_searched_at']
+        verbose_name = 'unmatched search'
+        verbose_name_plural = 'unmatched searches'
+
+    def __str__(self):
+        return f'{self.query} ({self.search_count})'
+
+
+class ProductRequest(models.Model):
+    NEW = 'new'
+    REVIEWING = 'reviewing'
+    SOURCED = 'sourced'
+    NOT_PLANNED = 'not_planned'
+    STATUS_CHOICES = [
+        (NEW, 'New'),
+        (REVIEWING, 'Reviewing'),
+        (SOURCED, 'Sourced'),
+        (NOT_PLANNED, 'Not planned'),
+    ]
+
+    name = models.CharField(max_length=255)
+    description = models.TextField(blank=True)
+    image = models.ImageField(
+        upload_to='product_requests/',
+        null=True,
+        blank=True,
+        storage=CloudinaryMediaStorage(),
+    )
+    source_query = models.CharField(max_length=255, blank=True)
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default=NEW, db_index=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return self.name
+
+
 class ProductBulkOption(models.Model):
     product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name='bulk_options')
     label = models.CharField(max_length=50, help_text="Shown to the customer, e.g. 'Carton of 12'")

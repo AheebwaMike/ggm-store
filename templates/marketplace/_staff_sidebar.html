@@ -60,6 +60,11 @@
                class="staff-nav-link flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-300 transition-colors hover:bg-white/10 hover:text-white {% if current_url == 'staff_families' %}bg-orange-600 text-white hover:bg-orange-600{% endif %}">
                 <i data-lucide="layers" class="h-5 w-5 shrink-0"></i><span class="staff-nav-label">Product families</span>
             </a>
+            <a href="{% url 'staff_product_demand' %}" title="Product demand" aria-label="Product demand"
+               {% if current_url == 'staff_product_demand' %}aria-current="page"{% endif %}
+               class="staff-nav-link flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-300 transition-colors hover:bg-white/10 hover:text-white {% if current_url == 'staff_product_demand' %}bg-orange-600 text-white hover:bg-orange-600{% endif %}">
+                <i data-lucide="package-search" class="h-5 w-5 shrink-0"></i><span class="staff-nav-label">Product demand</span>
+            </a>
             <a href="{% url 'staff_category_merge' %}" title="Merge categories" aria-label="Merge categories"
                {% if current_url == 'staff_category_merge' or current_url == 'staff_category_merge_apply' or current_url == 'staff_category_merge_undo' %}aria-current="page"{% endif %}
                class="staff-nav-link flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-300 transition-colors hover:bg-white/10 hover:text-white {% if current_url == 'staff_category_merge' or current_url == 'staff_category_merge_apply' or current_url == 'staff_category_merge_undo' %}bg-orange-600 text-white hover:bg-orange-600{% endif %}">

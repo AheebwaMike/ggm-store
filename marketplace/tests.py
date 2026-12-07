@@ -26,8 +26,10 @@ from .models import (
     OrderItem,
     Product,
     ProductBulkOption,
+    ProductRequest,
     ProductGroup,
     PushSubscription,
+    SearchDemand,
     StoreConfig,
     WhatsAppNotificationLog,
 )
@@ -72,6 +74,60 @@ class ProductAdminCodeTests(TestCase):
         product = Product(code='000001', name='Existing')
 
         self.assertIn('code', self.product_admin.get_readonly_fields(None, product))
+
+
+@override_settings(STORAGES={
+    'default': {'BACKEND': 'django.core.files.storage.FileSystemStorage'},
+    'staticfiles': {'BACKEND': 'django.contrib.staticfiles.storage.StaticFilesStorage'},
+})
+class StaffProductDemandTests(TestCase):
+    def setUp(self):
+        self.staff = get_user_model().objects.create_user(
+            username='demand-staff',
+            password='test-password',
+            is_staff=True,
+        )
+        self.client.force_login(self.staff)
+
+    def test_staff_can_view_unmatched_searches_and_requests(self):
+        SearchDemand.objects.create(query='dragon fruit', normalized_query='dragonfruit')
+        request_item = ProductRequest.objects.create(name='Ginger Tea')
+
+        searches = self.client.get('/staff/product-demand/')
+        requests = self.client.get('/staff/product-demand/?tab=requests')
+
+        self.assertContains(searches, 'dragon fruit')
+        self.assertContains(requests, 'Ginger Tea')
+        self.assertContains(requests, f'/staff/product-demand/requests/{request_item.pk}/status/')
+
+    def test_staff_can_update_request_status(self):
+        request_item = ProductRequest.objects.create(name='Ginger Tea')
+
+        response = self.client.post(
+            f'/staff/product-demand/requests/{request_item.pk}/status/',
+            {'status': ProductRequest.REVIEWING},
+        )
+
+        self.assertEqual(response.status_code, 302)
+        self.assertIn('tab=requests', response['Location'])
+        request_item.refresh_from_db()
+        self.assertEqual(request_item.status, ProductRequest.REVIEWING)
+
+    def test_non_staff_cannot_view_or_update_product_demand(self):
+        request_item = ProductRequest.objects.create(name='Ginger Tea')
+        user = get_user_model().objects.create_user(username='regular-user', password='pw')
+        self.client.force_login(user)
+
+        response = self.client.get('/staff/product-demand/')
+        update_response = self.client.post(
+            f'/staff/product-demand/requests/{request_item.pk}/status/',
+            {'status': ProductRequest.SOURCED},
+        )
+
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(update_response.status_code, 302)
+        request_item.refresh_from_db()
+        self.assertEqual(request_item.status, ProductRequest.NEW)
 
 
 class OwnerDashboardTests(TestCase):
