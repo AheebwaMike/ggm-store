@@ -1994,6 +1994,11 @@ class VariantPickerTests(TestCase):
         self.assertContains(response, 'name="items"')
         self.assertContains(response, 'Add selected to cart')
 
+    def test_variant_quantity_starts_at_zero(self):
+        response = self.client.get(reverse('product_options', args=[self.small.pk]))
+
+        self.assertContains(response, 'name="qty" value="0"')
+
 
 class AddManyToCartTests(TestCase):
     """Batch-add endpoint (precursor to basket-builder sheet)."""

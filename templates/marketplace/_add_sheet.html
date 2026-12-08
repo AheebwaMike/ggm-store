@@ -110,7 +110,7 @@
                             class="grid h-11 w-11 place-items-center rounded-xl bg-slate-100 text-slate-700 active:scale-95">
                         <i data-lucide="minus" class="h-4 w-4"></i>
                     </button>
-                    <input type="number" name="qty" value="1" min="0" step="1" inputmode="numeric"
+                    <input type="number" name="qty" value="0" min="0" step="1" inputmode="numeric"
                            class="h-11 w-20 rounded-xl border-2 border-slate-200 text-center text-base font-bold tabular-nums text-slate-800 focus:border-brand-600 focus:outline-none focus:ring-4 focus:ring-brand-500/15">
                     <button type="button" data-qty-inc
                             class="grid h-11 w-11 place-items-center rounded-xl bg-slate-100 text-slate-700 active:scale-95">
@@ -245,8 +245,7 @@
         function holdRepeat(el, delta) {
             if (!el) return;
             let startTimer, repeatTimer, didRepeat;
-            const begin = (e) => {
-                e.preventDefault();
+            const begin = () => {
                 didRepeat = false;
                 startTimer = setTimeout(() => {
                     didRepeat = true;
