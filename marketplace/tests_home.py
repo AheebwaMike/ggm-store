@@ -436,6 +436,8 @@ class HomePageTests(TestCase):
         response = self.client.get('/categories/')
         self.assertContains(response, 'Rice and grains')
         self.assertContains(response, '1 item')
+        self.assertContains(response, 'md:grid md:grid-cols-3')
+        self.assertContains(response, 'md:min-h-40')
 
     def test_shelf_see_all_page(self):
         make_many(6)
