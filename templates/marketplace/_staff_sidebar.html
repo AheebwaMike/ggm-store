@@ -79,6 +79,11 @@
                class="staff-nav-link flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-300 transition-colors hover:bg-white/10 hover:text-white {% if current_url == 'staff_settings' %}bg-orange-600 text-white hover:bg-orange-600{% endif %}">
                 <i data-lucide="settings" class="h-5 w-5 shrink-0"></i><span class="staff-nav-label">Store settings</span>
             </a>
+            <a href="{% url 'staff_ui_settings' %}" title="UI settings" aria-label="UI settings"
+               {% if current_url == 'staff_ui_settings' %}aria-current="page"{% endif %}
+               class="staff-nav-link flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-300 transition-colors hover:bg-white/10 hover:text-white {% if current_url == 'staff_ui_settings' %}bg-orange-600 text-white hover:bg-orange-600{% endif %}">
+                <i data-lucide="sliders-horizontal" class="h-5 w-5 shrink-0"></i><span class="staff-nav-label">UI settings</span>
+            </a>
         </div>
 
         {% if user.is_superuser %}

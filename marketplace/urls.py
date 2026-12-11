@@ -41,6 +41,7 @@ urlpatterns = [
     path('staff/stock/<int:product_id>/toggle/', views.staff_toggle_stock, name='staff_toggle_stock'),
     path('staff/manifest/', views.staff_manifest, name='staff_manifest'),
     path('staff/settings/', views.staff_settings, name='staff_settings'),
+    path('staff/ui-settings/', views.staff_ui_settings, name='staff_ui_settings'),
     path('staff/settings/upload-stock/', views.staff_upload_stock, name='staff_upload_stock'),
     path('staff/photos/', home_views.staff_photo_todo, name='staff_photo_todo'),
     path('staff/families/', family_views.staff_families, name='staff_families'),

@@ -541,6 +541,56 @@ class DeliveryPricingTests(TestCase):
         self.assertFalse(self.config.shelves_require_photo)
 
 
+@override_settings(STORAGES={
+    'default': {'BACKEND': 'django.core.files.storage.FileSystemStorage'},
+    'staticfiles': {'BACKEND': 'django.contrib.staticfiles.storage.StaticFilesStorage'},
+})
+class StaffUISettingsTests(TestCase):
+    def setUp(self):
+        user = get_user_model().objects.create_user(
+            username='ui-settings-staff',
+            password='test-password',
+        )
+        self.client.force_login(user)
+
+    def test_ui_settings_page_is_linked_and_shows_current_duration(self):
+        response = self.client.get(reverse('staff_ui_settings'))
+
+        self.assertContains(response, 'aria-label="UI settings"')
+        self.assertContains(response, 'aria-current="page"')
+        self.assertContains(response, 'name="search_chip_scroll_duration_seconds"')
+        self.assertContains(response, 'value="120"')
+
+    def test_saved_chip_duration_controls_homepage_loop(self):
+        response = self.client.post(reverse('staff_ui_settings'), {
+            'search_chip_scroll_duration_seconds': '180',
+        })
+
+        self.assertRedirects(response, reverse('staff_ui_settings'))
+        self.assertEqual(
+            StoreConfig.objects.get(pk=1).search_chip_scroll_duration_seconds,
+            180,
+        )
+        self.assertContains(
+            self.client.get('/'),
+            '--popular-search-duration: 180s;',
+        )
+
+    def test_invalid_chip_duration_is_rejected(self):
+        StoreConfig.objects.create(search_chip_scroll_duration_seconds=180)
+
+        response = self.client.post(reverse('staff_ui_settings'), {
+            'search_chip_scroll_duration_seconds': '20',
+        })
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'between 30 and 240 seconds')
+        self.assertEqual(
+            StoreConfig.objects.get(pk=1).search_chip_scroll_duration_seconds,
+            180,
+        )
+
+
 class StaffStockUploadTests(TestCase):
     def setUp(self):
         staff = get_user_model().objects.create_user(

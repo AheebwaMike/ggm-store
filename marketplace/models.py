@@ -2,6 +2,7 @@
 Marketplace models for products, orders, customers, and related entities.
 """
 
+from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.utils.text import slugify
 from django.utils import timezone
@@ -377,6 +378,11 @@ class StoreConfig(models.Model):
         default=True,
         help_text="Home page shelves only show products that have a photo. "
                   "Untick while you are still photographing products.",
+    )
+    search_chip_scroll_duration_seconds = models.PositiveSmallIntegerField(
+        default=120,
+        validators=[MinValueValidator(30), MaxValueValidator(240)],
+        help_text="Duration of one homepage search-chip loop. A longer duration scrolls more slowly.",
     )
     shelves_seeded = models.BooleanField(default=False, editable=False)
 

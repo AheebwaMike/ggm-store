@@ -280,6 +280,15 @@ class HomePageTests(TestCase):
         self.assertRegex(response.content.decode(), r'href="/static/css/tailwind\.css\?v=\d+"')
         self.assertRegex(response.content.decode(), r'href="/static/css/styles\.css\?v=\d+"')
 
+    def test_desktop_popular_searches_are_expanded_and_mobile_chips_remain(self):
+        response = self.client.get('/')
+
+        self.assertGreater(len(response.context['desktop_popular_searches']), 30)
+        self.assertContains(response, 'popular-search-marquee')
+        self.assertContains(response, 'popular-search-group--duplicate')
+        self.assertContains(response, 'md:hidden')
+        self.assertContains(response, 'href="/?q=body%20lotion"')
+
     def test_home_has_a_desktop_storefront_and_keeps_mobile_product_carousels(self):
         group = ProductGroup.objects.create(name='Dairy and milk', home_order=1)
         make_many(8, group=group)

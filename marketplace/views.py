@@ -869,6 +869,26 @@ def staff_settings(request):
 
 
 @login_required
+def staff_ui_settings(request):
+    config = _get_store_config()
+
+    if request.method == 'POST':
+        try:
+            duration = forms.IntegerField(min_value=30, max_value=240).clean(
+                request.POST.get('search_chip_scroll_duration_seconds', ''),
+            )
+        except ValidationError:
+            messages.error(request, 'Choose a search-chip loop duration between 30 and 240 seconds.')
+        else:
+            config.search_chip_scroll_duration_seconds = duration
+            config.save(update_fields=['search_chip_scroll_duration_seconds'])
+            messages.success(request, 'UI settings updated successfully.')
+            return redirect('staff_ui_settings')
+
+    return render(request, 'marketplace/staff_ui_settings.html', {'config': config})
+
+
+@login_required
 @require_POST
 def staff_upload_stock(request):
     stock_file = request.FILES.get('stock_file')

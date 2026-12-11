@@ -141,10 +141,26 @@
     </section>
 
     {# ---------------- Popular searches ---------------- #}
-    <div class="no-scrollbar -mx-4 mb-4 flex gap-2 overflow-x-auto px-4 pb-1" aria-label="Popular searches">
+    <div class="no-scrollbar -mx-4 mb-4 flex gap-2 overflow-x-auto px-4 pb-1 md:hidden" aria-label="Popular searches">
         {% for word in popular_searches %}
         <a href="{% url 'home' %}?q={{ word|urlencode }}" class="shrink-0 rounded-full bg-white px-3.5 py-1.5 text-xs font-bold text-slate-600 shadow-card ring-1 ring-slate-900/5 active:scale-95">{{ word }}</a>
         {% endfor %}
+    </div>
+    <div class="popular-search-marquee no-scrollbar mb-4 hidden md:block"
+         style="--popular-search-duration: {{ config.search_chip_scroll_duration_seconds }}s;"
+         role="region" aria-label="Popular searches">
+        <div class="popular-search-track">
+            <div class="popular-search-group">
+                {% for word in desktop_popular_searches %}
+                <a href="{% url 'home' %}?q={{ word|urlencode }}" class="shrink-0 rounded-full bg-white px-3.5 py-1.5 text-xs font-bold text-slate-600 shadow-card ring-1 ring-slate-900/5 active:scale-95">{{ word }}</a>
+                {% endfor %}
+            </div>
+            <div class="popular-search-group popular-search-group--duplicate" aria-hidden="true">
+                {% for word in desktop_popular_searches %}
+                <span class="shrink-0 rounded-full bg-white px-3.5 py-1.5 text-xs font-bold text-slate-600 shadow-card ring-1 ring-slate-900/5">{{ word }}</span>
+                {% endfor %}
+            </div>
+        </div>
     </div>
 
     {# ---------------- Category row ---------------- #}
@@ -159,7 +175,7 @@
             <a href="{% url 'product_list' group.id %}" class="flex w-[4.75rem] flex-col items-center gap-1.5 text-center active:scale-95{% if group.image %} home-category-has-image{% endif %}">
                 {% cycle 'bg-orange-100' 'bg-amber-100' 'bg-lime-100' 'bg-sky-100' 'bg-rose-100' as tint silent %}
                 {% include "marketplace/_category_icon.html" with group=group box="h-14 w-14 text-2xl" tint=tint %}
-                <span class="break-words text-[11px] font-semibold leading-tight text-slate-700">{{ group.name }}</span>
+                <span class="break-words text-[13px] font-bold leading-[1.2rem] text-slate-800">{{ group.name }}</span>
             </a>
             {% endfor %}
             <a href="{% url 'all_categories' %}" class="flex w-[4.75rem] flex-col items-center gap-1.5 text-center active:scale-95">

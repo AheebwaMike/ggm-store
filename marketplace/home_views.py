@@ -22,6 +22,16 @@ SEARCH_SUGGESTION_LIMIT = 8
 SHELF_PAGE_LIMIT = 120
 MAX_DISCOVER_PAGE = 20
 POPULAR_SEARCHES = ['milk', 'sugar', 'rice', 'eggs', 'bread', 'soap', 'cooking oil']
+DESKTOP_POPULAR_SEARCHES = (
+    *POPULAR_SEARCHES,
+    'maize flour', 'wheat flour', 'beans', 'salt', 'tea', 'coffee', 'yoghurt',
+    'bottled water', 'soft drinks', 'juice', 'biscuits', 'sweets', 'snacks',
+    'cooking fat', 'pasta', 'noodles', 'tomato paste', 'onions', 'potatoes',
+    'washing powder', 'bleach', 'toilet rolls', 'toothpaste', 'shampoo',
+    'body lotion', 'sanitary pads', 'diapers', 'baby wipes', 'candles',
+    'batteries', 'matches', 'fresheners', 'tissue paper', 'margarine',
+    'cereal', 'chocolate', 'insect killer', 'razors', 'school items',
+)
 DISCOVER_SEARCH_INTERVAL = 24
 DISCOVER_SEARCH_PROMPTS = (
     'Looking for something specific? Search it here...',
@@ -133,6 +143,7 @@ def home(request):
         'query': '',
         'current_customer': current_customer,
         'popular_searches': POPULAR_SEARCHES,
+        'desktop_popular_searches': DESKTOP_POPULAR_SEARCHES,
         'pinned_groups': home_categories(),
         'category_count': category_count,
         'frequent_products': frequent_products,

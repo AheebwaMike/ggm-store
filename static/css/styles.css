@@ -128,6 +128,51 @@ html {
     }
 }
 
+/* ---- Desktop popular-search marquee ---- */
+.popular-search-marquee {
+    overflow: hidden;
+    padding: 0.25rem 0 0.5rem;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+}
+.popular-search-track {
+    display: flex;
+    width: max-content;
+    animation: ggm-popular-search-scroll var(--popular-search-duration, 120s) linear infinite;
+    will-change: transform;
+}
+.popular-search-group {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 0.5rem;
+    padding-right: 0.5rem;
+}
+.popular-search-marquee:hover .popular-search-track,
+.popular-search-marquee:focus-within .popular-search-track {
+    animation-play-state: paused;
+}
+.popular-search-marquee:focus-within {
+    -webkit-mask-image: none;
+    mask-image: none;
+}
+@keyframes ggm-popular-search-scroll {
+    to { transform: translateX(-50%); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .popular-search-marquee {
+        overflow-x: auto;
+        -webkit-mask-image: none;
+        mask-image: none;
+    }
+    .popular-search-track {
+        animation: none;
+    }
+    .popular-search-group--duplicate {
+        display: none;
+    }
+}
+
 /* ---- Safe areas (notches and home indicators) ---- */
 .pt-safe { padding-top: var(--safe-top); }
 .pb-safe { padding-bottom: var(--safe-bottom); }
