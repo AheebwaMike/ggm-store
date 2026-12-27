@@ -450,6 +450,18 @@ wheels = [
 ]
 
 [[package]]
+name = "django-netcast"
+version = "0.1.1"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "django" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/f2/fb/c572d3f1b33f581c1717e3b7ed59f9001744003ade8b480c950124635301/django_netcast-0.1.1.tar.gz", hash = "sha256:5e70d5be9bb7e12ba0360452c887d2f7ed59f999489a416c0054663e14f42b92", size = 8602, upload-time = "2026-04-19T11:48:17.988Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/9a/2a/9a3eccf1bd90bda04fec3965bce43218129c9867276345a192ededb84acb/django_netcast-0.1.1-py3-none-any.whl", hash = "sha256:2149b5568873638ec6d01f3197bce7390744fe33eff64d082075cdefc3c72352", size = 7802, upload-time = "2026-04-19T11:48:16.511Z" },
+]
+
+[[package]]
 name = "et-xmlfile"
 version = "2.0.0"
 source = { registry = "https://pypi.org/simple" }
@@ -507,6 +519,7 @@ dependencies = [
     { name = "cloudinary" },
     { name = "dj-database-url" },
     { name = "django" },
+    { name = "django-netcast" },
     { name = "gunicorn" },
     { name = "openpyxl" },
     { name = "psycopg", extra = ["binary"] },
@@ -529,6 +542,7 @@ requires-dist = [
     { name = "cloudinary", specifier = ">=1.46.3" },
     { name = "dj-database-url", specifier = ">=3.1.2" },
     { name = "django", specifier = ">=6.1.2" },
+    { name = "django-netcast", specifier = ">=0.1.1" },
     { name = "gunicorn", specifier = ">=26.2.0" },
     { name = "openpyxl", specifier = ">=3.1.5" },
     { name = "psycopg", extras = ["binary"], specifier = ">=3.3.6" },
