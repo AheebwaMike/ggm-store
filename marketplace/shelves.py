@@ -3,6 +3,7 @@
 Everything here is data-driven and honest: a shelf only appears when it has enough real products,
 "popular" means really sold recently, and "new" means really added recently.
 """
+import random
 import re
 from datetime import timedelta
 from decimal import Decimal
@@ -19,6 +20,7 @@ POPULAR_DAYS = 14
 NEW_DAYS = 14
 DISCOVER_PAGE_SIZE = 12
 DISCOVER_MAX_ITEMS = 120
+DISCOVER_BLOCK_SIZE = 4      # products from one group shown side by side in a block
 HOME_CATEGORY_LIMIT = 12
 
 
@@ -257,14 +259,65 @@ def interleave_by_group(rows):
     return result
 
 
-def discover_page(config, page):
-    """One page of the endless 'Discover more' grid and whether another page follows."""
+def discover_page(request, config, page):
+    """One page of the endless 'Discover more' grid.
+
+    Products arrive in blocks: pick a random product group, show up to
+    DISCOVER_BLOCK_SIZE items from it side by side, then pick another random
+    group. Product IDs already shown this session are remembered so a group
+    picked again never repeats them.
+    """
+    DISCOVER_SESSION_KEY = 'discover_shown'
+    shown = set(request.session.get(DISCOVER_SESSION_KEY, []))
+
     queryset = sellable_products()
     if config.shelves_require_photo:
         queryset = with_photo(queryset)
-    queryset = queryset.annotate(sold=_units_sold()).order_by('-sold', '-id')
-    rows = interleave_by_group(list(queryset[: DISCOVER_MAX_ITEMS * 3]))
-    items = build_items(rows, sellable_products(), DISCOVER_MAX_ITEMS)
-    start = (page - 1) * DISCOVER_PAGE_SIZE
-    end = start + DISCOVER_PAGE_SIZE
-    return items[start:end], end < len(items)
+
+    if shown:
+        queryset = queryset.exclude(id__in=shown)
+
+    remaining = list(queryset)
+    if not remaining:
+        request.session[DISCOVER_SESSION_KEY] = []
+        request.session.modified = True
+        return [], False
+
+    by_group = {}
+    for product in remaining:
+        by_group.setdefault(product.group_id, []).append(product)
+
+    group_ids = list(by_group.keys())
+    random.shuffle(group_ids)
+
+    block_size = getattr(config, 'discover_block_size', DISCOVER_BLOCK_SIZE) or DISCOVER_BLOCK_SIZE
+
+    items = []
+    for gid in group_ids:
+        if len(items) >= DISCOVER_PAGE_SIZE:
+            break
+        group_products = by_group[gid]
+        random.shuffle(group_products)
+        block = group_products[:block_size]
+        space_left = DISCOVER_PAGE_SIZE - len(items)
+        block_items = build_items(block, sellable_products(), space_left)
+        for item in block_items:
+            shown.add(item['product'].id)
+            if item.get('is_group') and item.get('parent_name'):
+                family_variants = sellable_products().filter(parent_group=item['parent_name'])
+                shown.update(v.id for v in family_variants)
+        items.extend(block_items)
+
+    request.session[DISCOVER_SESSION_KEY] = sorted(shown)
+    request.session.modified = True
+
+    page_items = items[:DISCOVER_PAGE_SIZE]
+
+    still_unshown = sellable_products()
+    if config.shelves_require_photo:
+        still_unshown = with_photo(still_unshown)
+    if shown:
+        still_unshown = still_unshown.exclude(id__in=shown)
+    has_more = still_unshown.exists()
+
+    return page_items, has_more

@@ -866,6 +866,7 @@ def staff_settings(request):
                 '',
                 request.POST.get('whatsapp_number', ''),
             )[:20]
+            config.discover_block_size = int(request.POST.get('discover_block_size', 4) or 4)
             config.save()
             messages.success(request, 'Settings updated successfully.')
             return redirect('staff_settings')
@@ -1758,6 +1759,16 @@ def product_variant_partial(request, product_id):
         Product.objects.select_related('unit'),
         id=product_id,
     )
+    bulk_id = request.GET.get('bulk_id')
+    if bulk_id:
+        try:
+            bulk_option = ProductBulkOption.objects.get(id=int(bulk_id), product=product)
+            # If the bulk option has its own image, use it for the hero swap
+            if bulk_option.image:
+                product.image = bulk_option.image
+        except (ProductBulkOption.DoesNotExist, ValueError, TypeError):
+            pass
+
     return render(request, 'marketplace/_product_variant_detail.html', {
         'product': product,
         'config': _get_store_config(),

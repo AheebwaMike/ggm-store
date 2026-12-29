@@ -41,8 +41,13 @@
                 </div>
                 <div>
                     <label for="whatsapp-number" class="mb-1 block text-sm font-medium text-slate-700">Store WhatsApp Number</label>
-                    <input id="whatsapp-number" type="text" name="whatsapp_number" value="{{ config.whatsapp_number }}" maxlength="20" inputmode="tel" placeholder="e.g., 256770000000" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 focus:outline-none focus:ring-2 focus:ring-orange-500">
+                    <input id="whatsapp-number" type="text" name="whatsapp_number" value="{{ config.whatsapp_number }}" maxlength="20" inputmode="tel" placeholder="e.g., 256770000000" class="w-full rounded-xl border border-slate-50 px-4 py-3 focus:outline-none focus:ring-2 focus:ring-orange-500">
                     <p class="mt-1 text-xs text-slate-400">Include country code, no '+' or spaces (e.g., 256...). Customers will message this number.</p>
+                </div>
+                <div>
+                    <label for="discover-block-size" class="mb-1 block text-sm font-medium text-slate-700">Discover Block Size</label>
+                    <input id="discover-block-size" type="number" name="discover_block_size" min="1" max="20" value="{{ config.discover_block_size|default:4 }}" class="w-full rounded-xl border border-slate-50 px-4 py-3 focus:outline-none focus:ring-2 focus:ring-orange-500">
+                    <p class="mt-1 text-xs text-slate-400">Number of items from the same product group to display side-by-side in Discover More.</p>
                 </div>
             </div>
             <div class="space-y-4">

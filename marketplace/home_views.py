@@ -148,7 +148,7 @@ def home(request):
             .select_related('unit').annotate(times_ordered=Count('orderitem')).order_by('-times_ordered')[:8]
         )
 
-    discover_items, has_more = discover_page(config, 1)
+    discover_items, has_more = discover_page(request, config, 1)
     category_count = len(categories_with_counts())
 
     return render(request, 'marketplace/home.html', {
@@ -185,7 +185,7 @@ def discover(request):
     except ValueError:
         page = 1
     page = max(1, min(page, MAX_DISCOVER_PAGE))
-    items, has_more = discover_page(get_config(), page)
+    items, has_more = discover_page(request, get_config(), page)
     search_prompt = None
     if page * DISCOVER_PAGE_SIZE % DISCOVER_SEARCH_INTERVAL == 0:
         prompt_index = (page * DISCOVER_PAGE_SIZE // DISCOVER_SEARCH_INTERVAL - 1) % len(DISCOVER_SEARCH_PROMPTS)

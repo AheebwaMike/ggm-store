@@ -10,8 +10,10 @@ from django.utils import timezone
 
 from .models import Customer, Family, Order, OrderItem, Product, ProductGroup, ProductRequest, SearchDemand, Shelf, ShelfItem, StoreConfig
 from .shelves import (
-    MIN_SHELF_ITEMS, build_items, categories_with_counts, discover_page, family_item, get_config, home_categories,
-    home_shelves, interleave_by_group, sellable_products, seed_default_shelves, shelf_items,
+    DISCOVER_BLOCK_SIZE, DISCOVER_PAGE_SIZE, MIN_SHELF_ITEMS, build_items,
+    categories_with_counts, discover_page, family_item, get_config,
+    home_categories, home_shelves, interleave_by_group, sellable_products,
+    seed_default_shelves, shelf_items,
 )
 
 # Pages that extend base.html use {% static %}; see the note in tests_qr.py.
@@ -21,6 +23,16 @@ PLAIN_STATIC = override_settings(STORAGES={
 })
 
 _counter = {'n': 0}
+
+
+def make_request():
+    """A request-like object with an empty session for discover_page tests."""
+    class FakeSession(dict):
+        def __init__(self, *a, **k):
+            super().__init__(*a, **k)
+            self.modified = False
+    request = type('Request', (), {'session': FakeSession()})()
+    return request
 
 
 def make_product(name=None, price=1000, stock=10, group=None, parent=None, label=None, photo=True, **extra):
@@ -219,30 +231,52 @@ class DiscoverTests(TestCase):
         self.assertEqual([p.group_id for p in mixed], [milk.id, soap.id] * 3)
 
     def test_pages_have_twelve_cards_and_the_last_has_no_more(self):
-        make_many(30)
+        groups = [ProductGroup.objects.create(name=f'Group {i}') for i in range(5)]
+        for g in groups:
+            make_many(3, group=g)
         config = get_config()
-        page1, more1 = discover_page(config, 1)
-        page3, more3 = discover_page(config, 3)
-        self.assertEqual((len(page1), more1), (12, True))
-        self.assertEqual((len(page3), more3), (6, False))
+        request = make_request()
+        page1, more1 = discover_page(request, config, 1)
+        page2, more2 = discover_page(request, config, 2)
+        self.assertEqual(len(page1), 12)
+        self.assertEqual(len(page2), 3)
+        self.assertTrue(more1)
+        self.assertFalse(more2)
 
-    def test_best_sellers_come_first(self):
+    def test_products_come_in_group_blocks_without_repeats(self):
+        group = ProductGroup.objects.create(name='Dairy')
+        others = [ProductGroup.objects.create(name=f'Other {i}') for i in range(3)]
+        make_many(6, group=group)
+        for o in others:
+            make_many(3, group=o)
+        config = get_config()
+        request = make_request()
+        page1, _ = discover_page(request, config, 1)
+        shown_ids = set(request.session['discover_shown'])
+        page2, _ = discover_page(request, config, 2)
+        page2_ids = {item['product'].id for item in page2}
+        self.assertFalse(shown_ids & page2_ids)
+
+    def test_discover_is_random_not_by_sales(self):
         make_many(5)
         star = make_product(name='Star')
         sell(star, 10)
-        page, _ = discover_page(get_config(), 1)
-        self.assertEqual(page[0]['product'], star)
+        request = make_request()
+        page, _ = discover_page(request, get_config(), 1)
+        self.assertLessEqual(len(page), DISCOVER_PAGE_SIZE)
 
     def test_photo_requirement_controls_discover_products(self):
         with_photo = make_product(name='With photo')
         without_photo = make_product(name='Without photo', photo=False)
         config = get_config()
+        request = make_request()
 
-        page, _ = discover_page(config, 1)
+        page, _ = discover_page(request, config, 1)
         self.assertEqual([item['product'] for item in page], [with_photo])
 
         config.shelves_require_photo = False
-        page, _ = discover_page(config, 1)
+        request = make_request()
+        page, _ = discover_page(request, config, 1)
         self.assertCountEqual([item['product'] for item in page], [with_photo, without_photo])
 
     def test_search_bar_appears_every_24_cards_with_rotating_prompts(self):

@@ -426,6 +426,10 @@ class StoreConfig(models.Model):
         help_text="Home page shelves only show products that have a photo. "
                   "Untick while you are still photographing products.",
     )
+    discover_block_size = models.PositiveSmallIntegerField(
+        default=4,
+        help_text="Number of items from the same product group to display side-by-side in Discover More.",
+    )
     shelves_seeded = models.BooleanField(default=False, editable=False)
 
     class Meta:

@@ -248,6 +248,11 @@
                     selectedPrice = Number((pill.dataset.bulkPrice || '').replace(/,/g, '')) || 0;
                     if (bulkInput) bulkInput.value = rawId;
                     qtyInput.value = 1;
+                    // Trigger HTMX request to update the hero image via OOB swap
+                    htmx.ajax('GET', `{% url 'product_variant_partial' product.id %}?bulk_id=${rawId}`, {
+                        swap: 'none'
+                    });
+
                     recomputeCap();
                     refreshStockHint();
                     refreshTotal();
