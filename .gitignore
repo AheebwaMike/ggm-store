@@ -28,5 +28,8 @@ media/
 
 # Tailwind CSS build artifacts
 static/css/tailwind.css
+
+# others
 tools/
 todo.txt
+ggm_backup.dump
