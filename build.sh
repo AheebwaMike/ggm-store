@@ -13,6 +13,3 @@ bash scripts/build_css.sh
 
 echo "Collecting static files..."
 uv run python manage.py collectstatic --no-input
-
-echo "Running migrations..."
-uv run python manage.py migrate
